@@ -120,13 +120,14 @@ async function seedCatalogue() {
     await db.variant.createMany({ data: variants, skipDuplicates: true });
 
     // Media: per colour a main 4:5 image, plus a second angle and a square detail for the first colour.
-    const shots: { key: string; url: string; role: string; w: number; h: number; alt: string }[] = [];
+    const shots: { key: string; url: string; role: string; color: string; w: number; h: number; alt: string }[] = [];
     for (const [ci, colour] of p.colours.entries()) {
       const ground = pickGround(colour.hex, i + ci);
       shots.push({
         key: `seed/${p.slug}/${colour.hex}/main`,
         url: placeholderUrl({ kind: p.kind, color: colour.hex, ground }),
         role: ci === 0 ? "primary" : "colour",
+        color: colour.name,
         w: 1600, h: 2000,
         alt: `${p.title} in ${colour.name.toLowerCase()}`,
       });
@@ -135,6 +136,7 @@ async function seedCatalogue() {
           key: `seed/${p.slug}/${colour.hex}/angle`,
           url: placeholderUrl({ kind: p.kind, color: colour.hex, ground: pickGround(colour.hex, i + 1), flip: true }),
           role: "secondary",
+          color: colour.name,
           w: 1600, h: 2000,
           alt: `${p.title} in ${colour.name.toLowerCase()}, second view`,
         });
@@ -142,6 +144,7 @@ async function seedCatalogue() {
           key: `seed/${p.slug}/${colour.hex}/detail`,
           url: placeholderUrl({ kind: p.kind, color: colour.hex, ground, detail: true }),
           role: "detail",
+          color: colour.name,
           w: 1600, h: 1600,
           alt: `${p.title}, detail of the finish`,
         });
@@ -153,7 +156,7 @@ async function seedCatalogue() {
         create: { key: s.key, url: s.url, width: s.w, height: s.h, alt: { en: s.alt }, mimeType: "image/svg+xml", sizeBytes: 0 },
         update: { url: s.url, width: s.w, height: s.h, alt: { en: s.alt } },
       });
-      await db.productMedia.create({ data: { productId: product.id, mediaId: asset.id, role: s.role, position: pos } });
+      await db.productMedia.create({ data: { productId: product.id, mediaId: asset.id, role: s.role, color: s.color, position: pos } });
     }
 
     for (const [pos, slug] of p.collections.entries()) {
@@ -179,7 +182,29 @@ async function seedSettings() {
   }
 }
 
+/**
+ * Reference FX rates (USD base) so prices can be displayed in EUR/GBP/CHF before the
+ * hourly fx-refresh job is connected to a provider (DECISIONS.md, M2).
+ */
+async function seedCurrencyRates() {
+  const rates: Record<string, string> = { USD: "1", EUR: "0.92", GBP: "0.79", CHF: "0.88" };
+  for (const [quote, rate] of Object.entries(rates)) {
+    await db.currencyRate.upsert({
+      where: { base_quote: { base: "USD", quote } },
+      create: { base: "USD", quote, rate: new Prisma.Decimal(rate), fetchedAt: new Date() },
+      update: {},
+    });
+  }
+}
+
 async function seedDevSamples() {
+  // Private-client invite code for testing the bag's code field (dev only).
+  await db.discount.upsert({
+    where: { code: "ATELIER-PREVIEW" },
+    create: { code: "ATELIER-PREVIEW", type: "percent", value: new Prisma.Decimal("10.00"), active: true },
+    update: {},
+  });
+
   for (const r of SAMPLE_REVIEWS) {
     const product = await db.product.findUniqueOrThrow({ where: { slug: r.productSlug } });
     const customer = await db.customer.upsert({
@@ -208,6 +233,7 @@ async function main() {
   const t0 = Date.now();
   await seedCatalogue();
   await seedSettings();
+  await seedCurrencyRates();
   if (profile === "dev") await seedDevSamples();
   const [products, variants, media] = await Promise.all([db.product.count(), db.variant.count(), db.mediaAsset.count()]);
   console.log(JSON.stringify({ msg: "seed complete", profile, products, variants, media, ms: Date.now() - t0 }));

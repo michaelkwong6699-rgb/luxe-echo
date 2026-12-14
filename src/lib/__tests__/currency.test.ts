@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMoney, fromMinor, toMinor } from "../currency";
+import { convertMinor, formatMoney, fromMinor, toMinor } from "../currency";
 
 describe("money", () => {
   it("round-trips decimal strings through minor units without floats", () => {
@@ -16,5 +16,13 @@ describe("money", () => {
     expect(formatMoney("3200.00", "USD", "en")).toBe("$3,200");
     expect(formatMoney("690.50", "USD", "en")).toBe("$690.50");
     expect(formatMoney("2800.00", "EUR", "de").replace(/\s/g, " ")).toBe("2.800 €");
+  });
+});
+
+describe("convertMinor", () => {
+  it("passes USD through and rounds other currencies up to the next 5", () => {
+    expect(convertMinor(320000n, "1", "USD")).toBe(320000n);
+    expect(convertMinor(320000n, "0.92", "EUR")).toBe(294500n); // 2944 → 2945
+    expect(convertMinor(89000n, "0.79", "GBP")).toBe(70500n); // 703.10 → 705
   });
 });

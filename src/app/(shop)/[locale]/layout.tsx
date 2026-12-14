@@ -7,6 +7,9 @@ import { routing } from "@/lib/i18n/routing";
 import { BRAND } from "@/lib/brand";
 import { SiteHeader } from "@/components/shop/site-header";
 import { SiteFooter } from "@/components/shop/site-footer";
+import { ShopProvider } from "@/components/shop/shop-provider";
+import { CartDrawer } from "@/components/shop/cart/cart-drawer";
+import { getRates } from "@/modules/catalog/service";
 import "../../globals.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -31,14 +34,18 @@ export default async function ShopLayout({ children, params }: { children: React
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  const rates = await getRates().catch(() => ({}));
 
   return (
     <html lang={locale}>
       <body>
         <NextIntlClientProvider>
-          <SiteHeader />
-          <main id="main">{children}</main>
-          <SiteFooter />
+          <ShopProvider rates={rates}>
+            <SiteHeader />
+            <main id="main">{children}</main>
+            <SiteFooter />
+            <CartDrawer />
+          </ShopProvider>
         </NextIntlClientProvider>
       </body>
     </html>

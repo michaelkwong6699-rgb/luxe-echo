@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/lib/i18n/navigation";
 import { Wordmark } from "./wordmark";
 import { MobileMenu } from "./mobile-menu";
+import { BagButton } from "./cart/bag-button";
 
 const NAV = [
   { key: "bags", href: "/collections/bags" },
@@ -49,7 +50,7 @@ export function SiteHeader() {
             <Link href="/account" className="label-caps link-hair">{t("account")}</Link>
           </li>
           <li>
-            <Link href="/cart" className="label-caps link-hair">{t("bagCount", { count: 0 })}</Link>
+            <BagButton />
           </li>
         </ul>
       </div>

@@ -109,7 +109,72 @@
     "photographed": "TODO_TRANSLATE",
     "sizeHint": "TODO_TRANSLATE",
     "from": "TODO_TRANSLATE",
-    "colours": "TODO_TRANSLATE"
+    "colours": "TODO_TRANSLATE",
+    "adding": "TODO_TRANSLATE",
+    "selectSize": "TODO_TRANSLATE",
+    "soldOut": "TODO_TRANSLATE",
+    "soldOutBody": "TODO_TRANSLATE",
+    "emailLabel": "TODO_TRANSLATE",
+    "notifyDone": "TODO_TRANSLATE",
+    "notifyError": "TODO_TRANSLATE",
+    "lowStock": "TODO_TRANSLATE",
+    "colour": "TODO_TRANSLATE",
+    "size": "TODO_TRANSLATE",
+    "sizeGuide": "TODO_TRANSLATE",
+    "close": "TODO_TRANSLATE",
+    "gallery": "TODO_TRANSLATE",
+    "dutiesNote": "TODO_TRANSLATE",
+    "bookAppointment": "TODO_TRANSLATE",
+    "complimentaryDelivery": "TODO_TRANSLATE",
+    "measurements": "TODO_TRANSLATE",
+    "measure": {
+      "width": "TODO_TRANSLATE",
+      "height": "TODO_TRANSLATE",
+      "depth": "TODO_TRANSLATE",
+      "chest": "TODO_TRANSLATE",
+      "length": "TODO_TRANSLATE",
+      "shoulder": "TODO_TRANSLATE",
+      "insoleLength": "TODO_TRANSLATE"
+    },
+    "breadcrumb": "TODO_TRANSLATE",
+    "details": "TODO_TRANSLATE",
+    "theStory": "TODO_TRANSLATE",
+    "provenance": {
+      "title": "TODO_TRANSLATE",
+      "material": "TODO_TRANSLATE",
+      "atelier": "TODO_TRANSLATE",
+      "origin": "TODO_TRANSLATE",
+      "hours": "TODO_TRANSLATE",
+      "hoursValue": "TODO_TRANSLATE",
+      "edition": "TODO_TRANSLATE",
+      "editionValue": "TODO_TRANSLATE",
+      "card": "TODO_TRANSLATE"
+    },
+    "inspection": {
+      "title": "TODO_TRANSLATE",
+      "body": "TODO_TRANSLATE"
+    },
+    "delivery": {
+      "title": "TODO_TRANSLATE",
+      "body": "TODO_TRANSLATE"
+    },
+    "aftercare": {
+      "title": "TODO_TRANSLATE",
+      "body": "TODO_TRANSLATE"
+    },
+    "reviews": {
+      "label": "TODO_TRANSLATE",
+      "title": "TODO_TRANSLATE",
+      "summary": "TODO_TRANSLATE",
+      "empty": "TODO_TRANSLATE",
+      "rating": "TODO_TRANSLATE",
+      "verified": "TODO_TRANSLATE",
+      "photoAlt": "TODO_TRANSLATE"
+    },
+    "related": {
+      "label": "TODO_TRANSLATE",
+      "title": "TODO_TRANSLATE"
+    }
   },
   "footer": {
     "brandLine": "TODO_TRANSLATE",
@@ -140,5 +205,86 @@
     "notFoundTitle": "TODO_TRANSLATE",
     "notFoundBody": "TODO_TRANSLATE",
     "backHome": "TODO_TRANSLATE"
+  },
+  "listing": {
+    "filter": "TODO_TRANSLATE",
+    "close": "TODO_TRANSLATE",
+    "apply": "TODO_TRANSLATE",
+    "clear": "TODO_TRANSLATE",
+    "category": "TODO_TRANSLATE",
+    "size": "TODO_TRANSLATE",
+    "colour": "TODO_TRANSLATE",
+    "price": "TODO_TRANSLATE",
+    "inStock": "TODO_TRANSLATE",
+    "categories": {
+      "bags": "TODO_TRANSLATE",
+      "ready-to-wear": "TODO_TRANSLATE",
+      "footwear": "TODO_TRANSLATE"
+    },
+    "priceBands": {
+      "0-1000": "TODO_TRANSLATE",
+      "1000-2000": "TODO_TRANSLATE",
+      "2000-3000": "TODO_TRANSLATE",
+      "3000-plus": "TODO_TRANSLATE"
+    },
+    "sortBy": "TODO_TRANSLATE",
+    "sort": {
+      "featured": "TODO_TRANSLATE",
+      "newest": "TODO_TRANSLATE",
+      "price-asc": "TODO_TRANSLATE",
+      "price-desc": "TODO_TRANSLATE"
+    },
+    "resultCount": "TODO_TRANSLATE",
+    "results": "TODO_TRANSLATE",
+    "removeFilter": "TODO_TRANSLATE",
+    "emptyTitle": "TODO_TRANSLATE",
+    "emptyBody": "TODO_TRANSLATE",
+    "pagination": "TODO_TRANSLATE",
+    "previous": "TODO_TRANSLATE",
+    "next": "TODO_TRANSLATE",
+    "breadcrumb": "TODO_TRANSLATE",
+    "metaDescription": "TODO_TRANSLATE"
+  },
+  "bag": {
+    "title": "TODO_TRANSLATE",
+    "close": "TODO_TRANSLATE",
+    "empty": "TODO_TRANSLATE",
+    "emptyCta": "TODO_TRANSLATE",
+    "items": "TODO_TRANSLATE",
+    "summary": "TODO_TRANSLATE",
+    "quantity": "TODO_TRANSLATE",
+    "increase": "TODO_TRANSLATE",
+    "decrease": "TODO_TRANSLATE",
+    "remove": "TODO_TRANSLATE",
+    "size": "TODO_TRANSLATE",
+    "photographed": "TODO_TRANSLATE",
+    "giftWrap": "TODO_TRANSLATE",
+    "giftWrapHint": "TODO_TRANSLATE",
+    "giftMessage": "TODO_TRANSLATE",
+    "giftMessagePlaceholder": "TODO_TRANSLATE",
+    "inviteToggle": "TODO_TRANSLATE",
+    "inviteLabel": "TODO_TRANSLATE",
+    "inviteApply": "TODO_TRANSLATE",
+    "inviteRemove": "TODO_TRANSLATE",
+    "inviteApplied": "TODO_TRANSLATE",
+    "inviteInvalid": "TODO_TRANSLATE",
+    "invite": "TODO_TRANSLATE",
+    "subtotal": "TODO_TRANSLATE",
+    "delivery": "TODO_TRANSLATE",
+    "deliveryValue": "TODO_TRANSLATE",
+    "total": "TODO_TRANSLATE",
+    "taxNote": "TODO_TRANSLATE",
+    "checkout": "TODO_TRANSLATE",
+    "checkoutSoon": "TODO_TRANSLATE",
+    "viewBag": "TODO_TRANSLATE"
+  },
+  "search": {
+    "title": "TODO_TRANSLATE",
+    "label": "TODO_TRANSLATE",
+    "placeholder": "TODO_TRANSLATE",
+    "recent": "TODO_TRANSLATE",
+    "suggestions": "TODO_TRANSLATE",
+    "noResults": "TODO_TRANSLATE",
+    "resultCount": "TODO_TRANSLATE"
   }
 }

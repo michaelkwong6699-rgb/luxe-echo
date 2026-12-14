@@ -6,13 +6,15 @@ import { Worker, type Job } from "bullmq";
 import { getRedis } from "./lib/redis";
 import { QUEUES } from "./lib/queue";
 import { logger } from "./lib/logger";
+import { reindexProducts } from "./modules/search/service";
 
 const handlers: Record<string, (job: Job) => Promise<void>> = {
   async [QUEUES.notify](job) {
     logger.info("notify.job.skipped", { jobId: job.id, name: job.name, reason: "handler arrives in M3" });
   },
   async [QUEUES.search](job) {
-    logger.info("search.job.skipped", { jobId: job.id, name: job.name, reason: "handler arrives in M2" });
+    const count = await reindexProducts();
+    logger.info("search.job.done", { jobId: job.id, count });
   },
   async [QUEUES.maintenance](job) {
     logger.info("maintenance.job.skipped", { jobId: job.id, name: job.name, reason: "handlers arrive in M5" });
