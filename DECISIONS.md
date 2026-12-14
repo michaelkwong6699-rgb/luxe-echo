@@ -41,3 +41,11 @@ Rollback: none intended for D1, D2, D5, D6 (compliance). D3, D4, D7–D12 are pr
 - The `grand_total` integrity rule is enforced with a raw SQL `CHECK` constraint appended to the initial migration (Prisma has no native CHECK support).
 - Seed reviews and customer names are **dev-only sample data** (`SEED_PROFILE=dev`) and must never be seeded into staging/production.
 - Product `origin` is left empty in seed data: origin claims (e.g. "Made in Italy") are legally regulated and must be filled in by ops from real supplier documentation.
+
+## 2026-12-14 — M1 delivery notes
+
+- **Docker base image is `node:22-bookworm`** (not Alpine/slim). It already contains OpenSSL for Prisma, so the build installs no OS packages and works behind restrictive networks. The runtime image currently carries full `node_modules` so the same image can run web, worker (`tsx`) and migrations. Slimming (standalone output, separate worker bundle) is scheduled for M6. Rollback: change the `FROM` lines.
+- Homepage uses ISR (`revalidate = 300`) rendered on demand, so `next build` needs no database. Tag-based invalidation arrives with the admin (M4).
+- Routes in the navigation that belong to M2+ (`/collections/*`, `/products/*`, `/cart`, `/journal`, `/pages/*`) render the localized 404 until built.
+- `POST /api/v1/newsletter` records a *pending* consent + audit log; the confirmation email (double opt-in) and rate limiting/Turnstile are implemented with the notify worker in M3.
+- Currency switching is displayed (USD) but not yet functional; FX and the switcher come with the cart in M2.

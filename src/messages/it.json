@@ -1,0 +1,144 @@
+{
+  "meta": {
+    "title": "TODO_TRANSLATE",
+    "description": "TODO_TRANSLATE"
+  },
+  "nav": {
+    "bags": "TODO_TRANSLATE",
+    "readyToWear": "TODO_TRANSLATE",
+    "footwear": "TODO_TRANSLATE",
+    "journal": "TODO_TRANSLATE",
+    "atelier": "TODO_TRANSLATE",
+    "search": "TODO_TRANSLATE",
+    "clientCare": "TODO_TRANSLATE",
+    "account": "TODO_TRANSLATE",
+    "bag": "TODO_TRANSLATE",
+    "bagCount": "TODO_TRANSLATE",
+    "menu": "TODO_TRANSLATE",
+    "close": "TODO_TRANSLATE",
+    "skipToContent": "TODO_TRANSLATE",
+    "home": "TODO_TRANSLATE"
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "TODO_TRANSLATE",
+      "title": "TODO_TRANSLATE",
+      "subtitle": "TODO_TRANSLATE",
+      "ctaPrimary": "TODO_TRANSLATE",
+      "ctaSecondary": "TODO_TRANSLATE",
+      "imageAlt": "TODO_TRANSLATE"
+    },
+    "promises": {
+      "label": "TODO_TRANSLATE",
+      "delivery": "TODO_TRANSLATE",
+      "photographed": "TODO_TRANSLATE",
+      "returns": "TODO_TRANSLATE",
+      "aftercare": "TODO_TRANSLATE"
+    },
+    "pillars": {
+      "label": "TODO_TRANSLATE",
+      "inspection": {
+        "title": "TODO_TRANSLATE",
+        "body": "TODO_TRANSLATE"
+      },
+      "provenance": {
+        "title": "TODO_TRANSLATE",
+        "body": "TODO_TRANSLATE"
+      },
+      "kept": {
+        "title": "TODO_TRANSLATE",
+        "body": "TODO_TRANSLATE"
+      }
+    },
+    "newArrivals": {
+      "label": "TODO_TRANSLATE",
+      "title": "TODO_TRANSLATE",
+      "viewAll": "TODO_TRANSLATE",
+      "scrollHint": "TODO_TRANSLATE"
+    },
+    "categories": {
+      "label": "TODO_TRANSLATE",
+      "bags": {
+        "title": "TODO_TRANSLATE",
+        "body": "TODO_TRANSLATE"
+      },
+      "readyToWear": {
+        "title": "TODO_TRANSLATE",
+        "body": "TODO_TRANSLATE"
+      },
+      "footwear": {
+        "title": "TODO_TRANSLATE",
+        "body": "TODO_TRANSLATE"
+      },
+      "explore": "TODO_TRANSLATE"
+    },
+    "atelier": {
+      "label": "TODO_TRANSLATE",
+      "title": "TODO_TRANSLATE",
+      "body": "TODO_TRANSLATE",
+      "cta": "TODO_TRANSLATE",
+      "stat1Value": "TODO_TRANSLATE",
+      "stat1Label": "TODO_TRANSLATE",
+      "stat2Value": "TODO_TRANSLATE",
+      "stat2Label": "TODO_TRANSLATE",
+      "stat3Value": "TODO_TRANSLATE",
+      "stat3Label": "TODO_TRANSLATE"
+    },
+    "reviews": {
+      "label": "TODO_TRANSLATE",
+      "title": "TODO_TRANSLATE",
+      "verified": "TODO_TRANSLATE",
+      "ratingLabel": "TODO_TRANSLATE",
+      "photoAlt": "TODO_TRANSLATE"
+    },
+    "newsletter": {
+      "title": "TODO_TRANSLATE",
+      "body": "TODO_TRANSLATE",
+      "emailLabel": "TODO_TRANSLATE",
+      "emailPlaceholder": "TODO_TRANSLATE",
+      "submit": "TODO_TRANSLATE",
+      "submitting": "TODO_TRANSLATE",
+      "success": "TODO_TRANSLATE",
+      "error": "TODO_TRANSLATE",
+      "consent": "TODO_TRANSLATE"
+    }
+  },
+  "product": {
+    "addToBag": "TODO_TRANSLATE",
+    "notifyMe": "TODO_TRANSLATE",
+    "photographed": "TODO_TRANSLATE",
+    "sizeHint": "TODO_TRANSLATE",
+    "from": "TODO_TRANSLATE",
+    "colours": "TODO_TRANSLATE"
+  },
+  "footer": {
+    "brandLine": "TODO_TRANSLATE",
+    "rights": "TODO_TRANSLATE",
+    "clientCareTitle": "TODO_TRANSLATE",
+    "clientCareBody": "TODO_TRANSLATE",
+    "houseTitle": "TODO_TRANSLATE",
+    "helpTitle": "TODO_TRANSLATE",
+    "links": {
+      "clientCare": "TODO_TRANSLATE",
+      "shippingReturns": "TODO_TRANSLATE",
+      "aftercare": "TODO_TRANSLATE",
+      "atelier": "TODO_TRANSLATE",
+      "journal": "TODO_TRANSLATE",
+      "terms": "TODO_TRANSLATE",
+      "privacy": "TODO_TRANSLATE",
+      "imprint": "TODO_TRANSLATE",
+      "cookies": "TODO_TRANSLATE"
+    },
+    "language": "TODO_TRANSLATE",
+    "currency": "TODO_TRANSLATE",
+    "region": "TODO_TRANSLATE"
+  },
+  "common": {
+    "loading": "TODO_TRANSLATE",
+    "error": "TODO_TRANSLATE",
+    "retry": "TODO_TRANSLATE",
+    "notFoundTitle": "TODO_TRANSLATE",
+    "notFoundBody": "TODO_TRANSLATE",
+    "backHome": "TODO_TRANSLATE"
+  }
+}

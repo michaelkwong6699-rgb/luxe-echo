@@ -1,0 +1,153 @@
+@import "tailwindcss";
+@import "@fontsource-variable/cormorant-garamond/wght.css";
+@import "@fontsource-variable/cormorant-garamond/wght-italic.css";
+@import "@fontsource-variable/inter/wght.css";
+@import "../styles/tokens.css";
+
+/* Map tokens into Tailwind's theme so utilities like bg-paper / text-ink-60 / font-display exist. */
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-80: var(--ink-80);
+  --color-ink-60: var(--ink-60);
+  --color-ink-30: var(--ink-30);
+  --color-ivory: var(--ivory);
+  --color-paper: var(--paper);
+  --color-bone: var(--bone);
+  --color-line: var(--line);
+  --color-gilt: var(--gilt);
+  --color-gilt-dark: var(--gilt-dark);
+  --color-night: var(--night);
+  --color-night-line: var(--night-line);
+  --color-night-ink: var(--night-ink);
+  --color-night-muted: var(--night-muted);
+  --color-success: var(--success);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --radius-sm: var(--r-sm);
+  --radius-full: var(--r-full);
+  --ease-luxe: var(--ease);
+  --ease-luxe-slow: var(--ease-slow);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.65;
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: var(--bone);
+    color: var(--ink);
+  }
+  :focus-visible {
+    outline: 1px solid var(--gilt);
+    outline-offset: 3px;
+  }
+  img {
+    display: block;
+    max-width: 100%;
+  }
+}
+
+@layer components {
+  .container-luxe {
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  /* Small uppercase label used for nav, eyebrows and buttons (§5.2). */
+  .label-caps {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+  .display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1;
+  }
+  .measure {
+    max-width: var(--measure);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Hairline link underline that draws in on hover. */
+  .link-hair {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    transition: background-size var(--dur) var(--ease);
+    padding-bottom: 2px;
+  }
+  .link-hair:hover,
+  .link-hair[aria-current="page"] {
+    background-size: 100% 1px;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Entrance motion: opacity + translateY only (§5.6). */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.rise {
+  animation: rise var(--dur-slow) var(--ease-slow) both;
+}
+.rise-1 { animation-delay: 120ms; }
+.rise-2 { animation-delay: 240ms; }
+.rise-3 { animation-delay: 360ms; }
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity var(--dur-slow) var(--ease-slow),
+    transform var(--dur-slow) var(--ease-slow);
+}
+[data-reveal="in"] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
