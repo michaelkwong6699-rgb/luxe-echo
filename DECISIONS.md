@@ -1,0 +1,43 @@
+# DECISIONS
+
+Decisions not covered by `DESIGN.md`, or that change the original v1.0 spec. Newest first. Each entry: date · decision · why · how to roll back.
+
+## 2026-12-14 — Spec v2.0: repositioned as an original high-end luxury brand
+
+**Context.** The v1.0 spec described a store selling "mirror-quality / 1:1" copies of other luxury houses' products. That is counterfeiting (trademark and design infringement) and the payment design was built to evade PSP bans. The owner agreed to reposition Luxe Echo as an **original** luxury D2C brand with its own designs, positioned at the high end rather than on price.
+
+| # | Change | Why |
+|---|---|---|
+| D1 | Removed all replica / mirror / 1:1 / dupe / "same factories" framing from copy, data model and docs. | Original brand; avoids infringement and misleading claims. |
+| D2 | Dropped `Product.brandRef`. Added `collectionLine`, `atelier`, `craftHours`, `editionSize`. | `brandRef` only existed to reference other houses' products. New fields back the "Provenance" card. |
+| D3 | New tagline `Crafted to resonate.` replaces `Identical in the details. Different in the price.`; "Echo" now means lasting resonance, not "a cheaper second copy". | Price-led positioning is incompatible with luxury. |
+| D4 | Removed "Why so cheap" block; replaced with an "Atelier" story block (§13.4). | Craftsmanship storytelling instead of price justification. |
+| D5 | Removed the trademark-disclaimer footer (`not affiliated with any luxury house…`). Footer now carries normal legal links (Terms, Privacy, Imprint). | No third-party marks are used, so the disclaimer is unnecessary. |
+| D6 | Payments: region-preferred PSP ordering is kept; **automatic failover only on technical failure** (timeout/5xx/outage), max 1 hop. Issuer declines, failed 3DS and PSP risk declines are **not** retried on another PSP; the customer is shown a clear message and may choose another method. All PSP accounts are opened under the real entity and real product category. | Retrying risk declines across processors is a ban-evasion pattern and breaches PSP terms. |
+| D7 | Price bands raised (bags $1,200–4,800, RTW $480–2,800, footwear $690–1,650); target AOV ~$1,600, CVR 1.2%. Risk rule threshold moved from $400 to $3,000. | High-end positioning per owner. Numbers are system/seed baselines; final pricing is an ops decision. |
+| D8 | Trust bar uses service promises instead of numeric claims (`40,000+ orders`, `12,000+ reviews`). | A new brand cannot truthfully claim those numbers. Re-introduce real stats once they exist. |
+| D9 | Removed free-shipping progress bar ($180 threshold) and discount-led abandoned-cart emails; express delivery is complimentary on all orders; discount codes limited to invite/staff codes. | Discount mechanics undermine luxury positioning. |
+| D10 | Added `Appointment` model (Client Care video appointments) and `Order.giftWrap / giftMessage`. | Expected services at this price point. |
+| D11 | WhatsApp floating bubble replaced by a "Client Care" entry in the header. | Floating chat bubbles read as mass-market. |
+| D12 | `/blog` renamed `/journal`. | Editorial tone. |
+| D13 | Added CI check `npm run lint:brand` that fails on replica vocabulary and a denylist of other houses' names in `src/`. | Keeps D1 enforced over time. |
+
+Rollback: none intended for D1, D2, D5, D6 (compliance). D3, D4, D7–D12 are product choices and can be revisited by the owner.
+
+## 2026-12-14 — Design system v2 (elevated)
+
+- Display face changed from Fraunces to **Cormorant Garamond** (variable). Higher stroke contrast reads more couture at large sizes. Body stays **Inter**. Both self-hosted via `@fontsource-variable/*` (adds two dependencies; required for local hosting without network font fetches at build). Rollback: swap the two imports in `src/app/fonts.css`.
+- Palette warmed and deepened (`--ink #121110`, `--paper #FBF9F4`), `brass` renamed `gilt` (#9C7A4A) and restricted to focus rings and hairline accents. Added `--night-*` surfaces for the dark Atelier block and footer. Spacing scale extended with `--s-8` (144px) / `--s-9` (192px) for section rhythm.
+- Buttons and inputs are square (0 radius).
+- Until real photography exists, product images are **generated brand placeholders** (tonal ground + hairline silhouette in the product's colourway, served from `/api/placeholder/...` as SVG). No third-party imagery is used. Replace by uploading media in M4.
+
+## 2026-12-14 — M1 technical choices
+
+- **Prisma 6.19** (not 7.x): Prisma 7 requires driver adapters and a new config file; 6.x is the conservative, well-documented path for Next 15. Upgrade later in one PR.
+- **TypeScript 5.9, ESLint 9 + eslint-config-next 15**: matched to Next 15 (TS 7 / ESLint 10 are not yet supported by Next 15 tooling).
+- **next-intl** for i18n (locale-prefixed routes `/en`, `/de`…). Non-English message files contain `"TODO_TRANSLATE"` per spec; at runtime any `TODO_TRANSLATE` value falls back to English so pages never render the placeholder.
+- **better-auth, BullMQ jobs, Meilisearch indexing, Sentry** are wired as config/skeletons only in M1 (env vars + compose services + worker process that boots and connects); full implementation in M2–M3 per milestones.
+- Prisma schema lives at `src/db/schema.prisma`, migrations at `src/db/migrations` (per §3), configured via `package.json#prisma.schema`.
+- The `grand_total` integrity rule is enforced with a raw SQL `CHECK` constraint appended to the initial migration (Prisma has no native CHECK support).
+- Seed reviews and customer names are **dev-only sample data** (`SEED_PROFILE=dev`) and must never be seeded into staging/production.
+- Product `origin` is left empty in seed data: origin claims (e.g. "Made in Italy") are legally regulated and must be filled in by ops from real supplier documentation.
