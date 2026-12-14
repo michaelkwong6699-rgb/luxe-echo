@@ -1,0 +1,23 @@
+# Luxe Echo — one image for web, worker and migrations (DESIGN.md §2, §11).
+# Debian (bookworm) base ships OpenSSL for Prisma, so no OS packages are installed at build time.
+# Image-size tuning (slim runtime / standalone output) is scheduled for M6.
+FROM node:22-bookworm AS base
+WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
+
+FROM base AS deps
+COPY package.json package-lock.json ./
+COPY src/db/schema.prisma src/db/schema.prisma
+RUN npm ci
+
+FROM base AS build
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+RUN npx prisma generate && npm run build
+
+FROM base AS runtime
+ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
+COPY --from=build --chown=node:node /app ./
+USER node
+EXPOSE 3000
+CMD ["npx", "next", "start"]

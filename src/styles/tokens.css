@@ -1,0 +1,58 @@
+/* Luxe Echo design tokens — DESIGN.md §5.1. Single source for colour, space, radius, motion. */
+:root {
+  /* Ink & paper */
+  --ink: #121110;
+  --ink-80: #2b2926;
+  --ink-60: #5c5853;
+  --ink-30: #a29c94;
+  --ivory: #f6f2ea;
+  --paper: #fbf9f4;
+  --bone: #ede6da;
+  --line: #ddd5c7;
+
+  /* Single accent: matte gilt */
+  --gilt: #9c7a4a;
+  --gilt-dark: #7d5f36;
+
+  /* Night surfaces (Atelier block, footer) */
+  --night: #16130f;
+  --night-line: #2e2923;
+  --night-ink: #ede6da;
+  --night-muted: #a29c94;
+
+  /* Status */
+  --success: #2f5e48;
+  --warn: #8c6420;
+  --danger: #8e3a33;
+
+  /* Radius */
+  --r-none: 0;
+  --r-sm: 2px;
+  --r-full: 999px;
+
+  /* Space */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 16px;
+  --s-4: 24px;
+  --s-5: 40px;
+  --s-6: 64px;
+  --s-7: 96px;
+  --s-8: 144px;
+  --s-9: 192px;
+
+  /* Layout */
+  --container: 1440px;
+  --gutter: clamp(20px, 5vw, 80px);
+  --measure: 60ch;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-slow: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur: 240ms;
+  --dur-slow: 900ms;
+
+  /* Type */
+  --font-display: "Cormorant Garamond Variable", "Cormorant Garamond", "Times New Roman", serif;
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}

@@ -1,0 +1,75 @@
+# Local stack (DESIGN.md §11): web, worker, postgres, redis, meilisearch.
+name: luxe-echo
+
+x-app: &app
+  build: .
+  image: luxe-echo:dev
+  environment:
+    NODE_ENV: production
+    SITE_URL: http://localhost:3000
+    DATABASE_URL: postgresql://luxe:luxe@postgres:5432/luxe_echo
+    REDIS_URL: redis://redis:6379
+    MEILI_HOST: http://meilisearch:7700
+    MEILI_KEY: luxe-echo-dev-master-key
+    DEFAULT_CURRENCY: USD
+    SEED_PROFILE: dev
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: luxe
+      POSTGRES_PASSWORD: luxe
+      POSTGRES_DB: luxe_echo
+    volumes: [pgdata:/var/lib/postgresql/data]
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U luxe -d luxe_echo"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.15
+    environment:
+      MEILI_MASTER_KEY: luxe-echo-dev-master-key
+      MEILI_NO_ANALYTICS: "true"
+    volumes: [meilidata:/meili_data]
+    ports: ["7700:7700"]
+
+  # One-shot: apply migrations, then seed (idempotent).
+  migrate:
+    <<: *app
+    command: ["sh", "-c", "npx prisma migrate deploy && npx tsx src/db/seed/index.ts"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+
+  web:
+    <<: *app
+    ports: ["3000:3000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 10s
+      retries: 10
+
+  worker:
+    <<: *app
+    command: ["npx", "tsx", "src/worker.ts"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  meilidata:

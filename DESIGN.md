@@ -394,7 +394,7 @@ v1 → v2 字段变更：**删除** `Product.brandRef`；**新增** `Product.col
 - `Provenance, in full` — `Every piece carries its own record: the leather, where it was finished, the hours it took, and its number in the run.`
 - `Made to be kept` — `Full-grain leathers, solid hardware, resoleable construction. When something needs care, we repair it for as long as you own it.`
 
-**13.4 Atelier 故事** — 标题：`Slow by design.` 正文：`We make in small runs because the work asks for it. A structured bag passes through more than forty pairs of hands-hours; edges are painted, dried and burnished three times; every stitch line is checked under raking light. We would rather make fewer things and stand behind every one of them.` CTA：`Read the Atelier Journal`
+**13.4 Atelier 故事** — 标题：`Slow by design.` 正文：`We make in small runs because the work asks for it. A structured bag passes through more than forty hours of handwork; edges are painted, dried and burnished three times; every stitch line is checked under raking light. We would rather make fewer things and stand behind every one of them.` CTA：`Read the Atelier Journal`
 
 **13.5 品牌起源（About 首段）** — `An echo is what remains after the sound has gone — the part that stays with you. We started Luxe Echo to make things like that: quiet pieces in honest materials, finished by hand, that feel more like yours with every year you carry them.`
 

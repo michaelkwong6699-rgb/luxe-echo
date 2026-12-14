@@ -1,0 +1,144 @@
+{
+  "meta": {
+    "title": "Luxe Echo — Leather goods, ready-to-wear and footwear",
+    "description": "Leather goods, ready-to-wear and footwear, made by hand in small runs. Every piece photographed for you before it leaves the atelier."
+  },
+  "nav": {
+    "bags": "Bags",
+    "readyToWear": "Ready-to-wear",
+    "footwear": "Footwear",
+    "journal": "Journal",
+    "atelier": "The Atelier",
+    "search": "Search",
+    "clientCare": "Client Care",
+    "account": "Account",
+    "bag": "Bag",
+    "bagCount": "Bag ({count})",
+    "menu": "Menu",
+    "close": "Close",
+    "skipToContent": "Skip to content",
+    "home": "Luxe Echo — home"
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Autumn – Winter 2026",
+      "title": "Crafted to resonate.",
+      "subtitle": "Leather goods, ready-to-wear and footwear, made by hand in small runs — and photographed for you, piece by piece, before they leave the atelier.",
+      "ctaPrimary": "Discover the Collection",
+      "ctaSecondary": "Inside the Atelier",
+      "imageAlt": "The Cadence Tote in ink calfskin, photographed in soft side light"
+    },
+    "promises": {
+      "label": "Our promises",
+      "delivery": "Complimentary express delivery",
+      "photographed": "Your piece, photographed before dispatch",
+      "returns": "30-day returns",
+      "aftercare": "Lifetime aftercare"
+    },
+    "pillars": {
+      "label": "The house",
+      "inspection": {
+        "title": "The Atelier Inspection",
+        "body": "Twenty-seven checks by hand, from edge paint to stitch tension. Then we photograph your exact piece and send it to you before it ships."
+      },
+      "provenance": {
+        "title": "Provenance, in full",
+        "body": "Every piece carries its own record: the leather, where it was finished, the hours it took, and its number in the run."
+      },
+      "kept": {
+        "title": "Made to be kept",
+        "body": "Full-grain leathers, solid hardware, resoleable construction. When something needs care, we repair it for as long as you own it."
+      }
+    },
+    "newArrivals": {
+      "label": "New this season",
+      "title": "New arrivals",
+      "viewAll": "View all",
+      "scrollHint": "Scroll to see more"
+    },
+    "categories": {
+      "label": "The collection",
+      "bags": {
+        "title": "Bags",
+        "body": "Structured totes, soft shoulder bags and evening clutches in full-grain calf and suede. Hand-painted edges, solid brass hardware, a cotton dust bag and a numbered card with every piece."
+      },
+      "readyToWear": {
+        "title": "Ready-to-wear",
+        "body": "Tailoring, knitwear and outerwear cut from our own patterns in wool, cashmere and silk — made to drape, made to last."
+      },
+      "footwear": {
+        "title": "Footwear",
+        "body": "Loafers, boots and leather sneakers on Blake-stitched and Goodyear-welted soles. Full-grain uppers, leather linings, EU 35–46."
+      },
+      "explore": "Explore"
+    },
+    "atelier": {
+      "label": "The Atelier",
+      "title": "Slow by design.",
+      "body": "We make in small runs because the work asks for it. A structured bag passes through more than forty hours of handwork; edges are painted, dried and burnished three times; every stitch line is checked under raking light. We would rather make fewer things and stand behind every one of them.",
+      "cta": "Read the Atelier Journal",
+      "stat1Value": "27",
+      "stat1Label": "checks by hand on every piece",
+      "stat2Value": "3×",
+      "stat2Label": "edge paint, dried and burnished",
+      "stat3Value": "1 of 1",
+      "stat3Label": "your piece, photographed for you"
+    },
+    "reviews": {
+      "label": "From our clients",
+      "title": "In their words",
+      "verified": "Verified purchase",
+      "ratingLabel": "{rating} out of 5",
+      "photoAlt": "Client photograph of the {product}"
+    },
+    "newsletter": {
+      "title": "Letters from the Atelier",
+      "body": "New pieces, the occasional story from the workshop. Never more than twice a month.",
+      "emailLabel": "Email address",
+      "emailPlaceholder": "you@example.com",
+      "submit": "Subscribe",
+      "submitting": "Subscribing…",
+      "success": "Thank you. Please confirm your subscription from the email we have just sent.",
+      "error": "We couldn't add that address. Please check it and try again.",
+      "consent": "By subscribing you agree to receive our letters. Unsubscribe at any time."
+    }
+  },
+  "product": {
+    "addToBag": "Add to Bag",
+    "notifyMe": "Notify me when it returns",
+    "photographed": "We photograph your exact piece before it leaves the atelier",
+    "sizeHint": "Measurements are taken flat, in cm — our Client Care team is happy to advise on fit",
+    "from": "From {price}",
+    "colours": "{count, plural, one {# colour} other {# colours}}"
+  },
+  "footer": {
+    "brandLine": "Luxe Echo — leather goods, ready-to-wear and footwear, made in small runs.",
+    "rights": "© {year} Luxe Echo. All rights reserved.",
+    "clientCareTitle": "Client Care",
+    "clientCareBody": "Our team is available Monday to Saturday for advice on sizing, care and gifting.",
+    "houseTitle": "The House",
+    "helpTitle": "Help",
+    "links": {
+      "clientCare": "Client Care",
+      "shippingReturns": "Shipping & Returns",
+      "aftercare": "Aftercare",
+      "atelier": "The Atelier",
+      "journal": "Journal",
+      "terms": "Terms",
+      "privacy": "Privacy",
+      "imprint": "Imprint",
+      "cookies": "Cookie settings"
+    },
+    "language": "Language",
+    "currency": "Currency",
+    "region": "Region & language"
+  },
+  "common": {
+    "loading": "Loading…",
+    "error": "Something went wrong. Please try again.",
+    "retry": "Try again",
+    "notFoundTitle": "This page has moved on.",
+    "notFoundBody": "The page you were looking for isn't here. Perhaps you'd like to return to the collection.",
+    "backHome": "Return home"
+  }
+}
