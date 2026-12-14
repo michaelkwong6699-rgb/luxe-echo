@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { findViolations } from "../scripts/brand-rules";
 
 test.describe("homepage", () => {
   test("redirects / to the default locale and renders the hero", async ({ page }) => {
@@ -18,13 +19,12 @@ test.describe("homepage", () => {
     expect(await firstImg.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   });
 
-  test("renders the atelier story and footer without replica wording", async ({ page }) => {
+  test("renders the atelier story and passes the brand originality rules", async ({ page }) => {
     await page.goto("/en");
     await expect(page.getByRole("heading", { name: "Slow by design." })).toBeVisible();
-    const text = (await page.locator("body").innerText()).toLowerCase();
-    for (const banned of ["replica", "mirror-quality", "1:1", "dupe", "same factories", "affiliated"]) {
-      expect(text).not.toContain(banned);
-    }
+    const text = await page.locator("body").innerText();
+    expect(findViolations(text)).toEqual([]);
+    expect(text.toLowerCase()).not.toContain("affiliated");
   });
 
   test("falls back to English for untranslated locales", async ({ page }) => {
