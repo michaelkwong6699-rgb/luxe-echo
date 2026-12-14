@@ -40,8 +40,8 @@ See DESIGN.md §3. Highlights: `src/app/(shop)/[locale]` storefront, `src/app/(a
 
 | | Scope | Status |
 |---|---|---|
-| M1 | Scaffold, tokens, UI primitives, layout, i18n, full migration, 40-product seed | ✅ awaiting acceptance |
-| M2 | Listing, product page, search, bag | — |
+| M1 | Scaffold, tokens, UI primitives, layout, i18n, full migration, 40-product seed | ✅ accepted |
+| M2 | Listing, product page, search, bag | ✅ awaiting acceptance |
 | M3 | Checkout, payments, orders, email, account | — |
 | M4 | Admin: products, orders, customers, QC photography | — |
 | M5 | CRM, appointments, automation | — |

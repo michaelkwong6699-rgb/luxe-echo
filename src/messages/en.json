@@ -109,7 +109,72 @@
     "photographed": "We photograph your exact piece before it leaves the atelier",
     "sizeHint": "Measurements are taken flat, in cm — our Client Care team is happy to advise on fit",
     "from": "From {price}",
-    "colours": "{count, plural, one {# colour} other {# colours}}"
+    "colours": "{count, plural, one {# colour} other {# colours}}",
+    "adding": "Adding…",
+    "selectSize": "Select a size",
+    "soldOut": "Sold out",
+    "soldOutBody": "This piece is sold out in this run. Leave your email and we'll write when it returns.",
+    "emailLabel": "Email address",
+    "notifyDone": "Thank you — we'll write to you when it returns.",
+    "notifyError": "We couldn't save that address. Please check it and try again.",
+    "lowStock": "Last pieces in this run",
+    "colour": "Colour",
+    "size": "Size",
+    "sizeGuide": "Size guide",
+    "close": "Close",
+    "gallery": "Product images",
+    "dutiesNote": "Duties and taxes calculated at checkout.",
+    "bookAppointment": "Book a Client Care appointment",
+    "complimentaryDelivery": "Complimentary express delivery",
+    "measurements": "Measurements",
+    "measure": {
+      "width": "Width",
+      "height": "Height",
+      "depth": "Depth",
+      "chest": "Chest",
+      "length": "Length",
+      "shoulder": "Shoulder",
+      "insoleLength": "Insole"
+    },
+    "breadcrumb": "Breadcrumb",
+    "details": "Details",
+    "theStory": "The piece",
+    "provenance": {
+      "title": "Provenance",
+      "material": "Materials",
+      "atelier": "Atelier",
+      "origin": "Made in",
+      "hours": "Handwork",
+      "hoursValue": "{hours} hours",
+      "edition": "Run",
+      "editionValue": "Numbered, {size} pieces",
+      "card": "Each piece is accompanied by a numbered card recording its provenance."
+    },
+    "inspection": {
+      "title": "The Atelier Inspection",
+      "body": "Before it leaves the atelier, your piece passes a 27-point inspection by hand — then we photograph your exact piece and send the images to you before dispatch."
+    },
+    "delivery": {
+      "title": "Delivery & returns",
+      "body": "Complimentary tracked express delivery, presented in our signature box. Returns and exchanges are accepted within 30 days; size exchanges are free."
+    },
+    "aftercare": {
+      "title": "Aftercare",
+      "body": "Our Client Care team will advise on care for as long as you own your piece, and our atelier offers repairs and restoration."
+    },
+    "reviews": {
+      "label": "Reviews",
+      "title": "From our clients",
+      "summary": "{average} out of 5 · {count, plural, one {# review} other {# reviews}}",
+      "empty": "This piece has not yet been reviewed.",
+      "rating": "{rating} out of 5",
+      "verified": "Verified purchase",
+      "photoAlt": "Client photograph of the {product}"
+    },
+    "related": {
+      "label": "Also from the atelier",
+      "title": "You may also consider"
+    }
   },
   "footer": {
     "brandLine": "Luxe Echo — leather goods, ready-to-wear and footwear, made in small runs.",
@@ -140,5 +205,86 @@
     "notFoundTitle": "This page has moved on.",
     "notFoundBody": "The page you were looking for isn't here. Perhaps you'd like to return to the collection.",
     "backHome": "Return home"
+  },
+  "listing": {
+    "filter": "Filter",
+    "close": "Close",
+    "apply": "Show results",
+    "clear": "Clear all",
+    "category": "Category",
+    "size": "Size",
+    "colour": "Colour",
+    "price": "Price",
+    "inStock": "Available now",
+    "categories": {
+      "bags": "Bags",
+      "ready-to-wear": "Ready-to-wear",
+      "footwear": "Footwear"
+    },
+    "priceBands": {
+      "0-1000": "Under $1,000",
+      "1000-2000": "$1,000 – $2,000",
+      "2000-3000": "$2,000 – $3,000",
+      "3000-plus": "$3,000 and above"
+    },
+    "sortBy": "Sort",
+    "sort": {
+      "featured": "Featured",
+      "newest": "Newest",
+      "price-asc": "Price: low to high",
+      "price-desc": "Price: high to low"
+    },
+    "resultCount": "{count, plural, one {# piece} other {# pieces}}",
+    "results": "Results",
+    "removeFilter": "Remove filter: {label}",
+    "emptyTitle": "Nothing matches just yet.",
+    "emptyBody": "Try removing a filter — or ask our Client Care team, who can tell you when a piece returns.",
+    "pagination": "Pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "breadcrumb": "Breadcrumb",
+    "metaDescription": "{title} by Luxe Echo — made by hand in small runs."
+  },
+  "bag": {
+    "title": "Your Bag",
+    "close": "Close",
+    "empty": "Your bag is empty.",
+    "emptyCta": "Discover the Collection",
+    "items": "Items",
+    "summary": "Summary",
+    "quantity": "Quantity",
+    "increase": "Increase quantity",
+    "decrease": "Decrease quantity",
+    "remove": "Remove",
+    "size": "Size",
+    "photographed": "We photograph your exact piece before it leaves the atelier.",
+    "giftWrap": "Gift presentation",
+    "giftWrapHint": "Presented in our signature box with a handwritten card. Complimentary.",
+    "giftMessage": "Card message",
+    "giftMessagePlaceholder": "Your message, written by hand in the atelier",
+    "inviteToggle": "Have an invitation code?",
+    "inviteLabel": "Invitation code",
+    "inviteApply": "Apply",
+    "inviteRemove": "Remove",
+    "inviteApplied": "Invitation {code} applied",
+    "inviteInvalid": "This code isn't valid.",
+    "invite": "Invitation",
+    "subtotal": "Subtotal",
+    "delivery": "Express delivery",
+    "deliveryValue": "Complimentary",
+    "total": "Estimated total",
+    "taxNote": "Duties and taxes are calculated at checkout.",
+    "checkout": "Proceed to Checkout",
+    "checkoutSoon": "Secure checkout opens in the next release.",
+    "viewBag": "View Bag"
+  },
+  "search": {
+    "title": "Search",
+    "label": "Search the collection",
+    "placeholder": "Tote, cashmere, loafer…",
+    "recent": "Recent searches",
+    "suggestions": "Suggestions",
+    "noResults": "Nothing found for “{query}”.",
+    "resultCount": "{count, plural, one {# piece} other {# pieces}}"
   }
 }

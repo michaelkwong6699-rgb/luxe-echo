@@ -5,6 +5,7 @@ import { BRAND } from "@/lib/brand";
 import { Wordmark } from "./wordmark";
 import { EchoMark } from "./echo-mark";
 import { NewsletterForm } from "./newsletter-form";
+import { CurrencySwitcher } from "./currency-switcher";
 
 const LANGUAGE_NAMES: Record<string, string> = {
   en: "English", de: "Deutsch", fr: "Français", es: "Español", it: "Italiano", nl: "Nederlands",
@@ -82,8 +83,9 @@ export function SiteFooter() {
                 {LANGUAGE_NAMES[l]}
               </Link>
             ))}
-            <span className="label-caps ml-4 text-night-muted">{t("currency")}</span>
-            <span className="text-[13px]">USD $</span>
+            <span className="ml-4">
+              <CurrencySwitcher label={t("currency")} />
+            </span>
           </nav>
         </div>
         <div className="container-luxe flex flex-col gap-2 pb-10 text-[12px] text-night-muted md:flex-row md:justify-between">

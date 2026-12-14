@@ -42,3 +42,27 @@ export function formatMoney(amount: string | { toString(): string }, currency: s
   // Intl accepts numeric strings exactly (ES2023 "string decimal" support).
   return fmt.format(fromMinor(minor) as unknown as number);
 }
+
+export const CURRENCY_COOKIE = "LE_CURRENCY";
+
+/** Parse a decimal rate string ("0.92") into an integer scaled by 1e8 (no floats). */
+function rateToScaled(rate: string): bigint {
+  const m = /^(\d+)(?:\.(\d{1,8}))?$/.exec(rate.trim());
+  if (!m) throw new TypeError(`Invalid rate: ${rate}`);
+  return BigInt(m[1]!) * 100_000_000n + BigInt((m[2] ?? "").padEnd(8, "0"));
+}
+
+/**
+ * Convert a USD amount (minor units) into the display currency.
+ * Non-USD prices are rounded UP to the next 5 major units, the way a maison sets
+ * local price points (e.g. $3,200 × 0.92 = €2,944 → €2,945). DECISIONS.md, M2.
+ */
+export function convertMinor(usdMinor: bigint, rate: string, currency: string): bigint {
+  if (currency === "USD") return usdMinor;
+  const scaled = rateToScaled(rate);
+  const raw = (usdMinor * scaled + 99_999_999n) / 100_000_000n; // ceil
+  const step = 500n; // 5.00 in minor units
+  return ((raw + step - 1n) / step) * step;
+}
+
+export type Rates = Partial<Record<CurrencyCode, string>>;

@@ -49,3 +49,14 @@ Rollback: none intended for D1, D2, D5, D6 (compliance). D3, D4, D7–D12 are pr
 - Routes in the navigation that belong to M2+ (`/collections/*`, `/products/*`, `/cart`, `/journal`, `/pages/*`) render the localized 404 until built.
 - `POST /api/v1/newsletter` records a *pending* consent + audit log; the confirmation email (double opt-in) and rate limiting/Turnstile are implemented with the notify worker in M3.
 - Currency switching is displayed (USD) but not yet functional; FX and the switcher come with the cart in M2.
+
+## 2026-12-14 — M2 catalog, search and bag
+
+- **Listing filters run in memory** over the active products of a scope (category, collection or `all`), cached in Redis for 60 s. With a catalog of tens to low hundreds of pieces this is simpler and faster than SQL facets; revisit if the catalog passes ~2,000 variants. Facet counts exclude each facet's own filter so options never disappear while selected. Filtering is variant-level (a colour/size filter only matches pieces with that variant).
+- **Currency is chosen client-side** (cookie `LE_CURRENCY`) so product and listing pages stay cacheable. USD is the base; EUR/GBP/CHF are converted with rates from `currency_rates` and rounded *up* to the next 5 major units for clean luxury price points. Charging currency and FX source are settled with payments in M3. Price-band filter labels are in USD for now.
+- **`product_media.color`** added (migration `20261214114605_media_colour`) so the product gallery follows the selected colourway.
+- **Bag**: token in an httpOnly cookie (`LE_CART`, 30 days); max 5 per line and never above stock; every change is audit-logged. Discount codes are **invite-only** (dev seed `ATELIER-PREVIEW`, 10%). Express delivery is shown as complimentary; duties and taxes are calculated at checkout. **Checkout is disabled** until M3 ships payments.
+- **Search** uses Meilisearch (indexed by the compose `migrate` step and the worker) with a 1.5 s timeout and a Postgres `ILIKE` fallback, so search keeps working if Meilisearch is down. Queries are logged for merchandising.
+- **Restock alerts** on sold-out sizes store a `restock:<SKU>` consent + audit entry; the email goes out with the notify worker in M3.
+- Unknown collection/product slugs render the localized not-found page with `noindex`. Because the shop streams behind `loading.tsx`, the HTTP status is 200 rather than 404; acceptable for now, revisit with the SEO pass in M6.
+- E2E tests wait for streamed Suspense segments to be revealed before interacting (production builds reveal them a moment after load).

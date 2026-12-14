@@ -47,9 +47,10 @@ services:
   # One-shot: apply migrations, then seed (idempotent).
   migrate:
     <<: *app
-    command: ["sh", "-c", "npx prisma migrate deploy && npx tsx src/db/seed/index.ts"]
+    command: ["sh", "-c", "npx prisma migrate deploy && npx tsx src/db/seed/index.ts && npx tsx scripts/search-reindex.ts"]
     depends_on:
       postgres: { condition: service_healthy }
+      meilisearch: { condition: service_started }
     restart: "no"
 
   web:
