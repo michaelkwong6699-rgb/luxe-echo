@@ -60,3 +60,19 @@ Rollback: none intended for D1, D2, D5, D6 (compliance). D3, D4, D7–D12 are pr
 - **Restock alerts** on sold-out sizes store a `restock:<SKU>` consent + audit entry; the email goes out with the notify worker in M3.
 - Unknown collection/product slugs render the localized not-found page with `noindex`. Because the shop streams behind `loading.tsx`, the HTTP status is 200 rather than 404; acceptable for now, revisit with the SEO pass in M6.
 - E2E tests wait for streamed Suspense segments to be revealed before interacting (production builds reveal them a moment after load).
+
+## 2026-12-14 — M3 checkout, payments, orders, email, account
+
+- **Own auth instead of better-auth.** The storefront needs only email + password, magic links and sessions. A small module (scrypt hashes, random session tokens stored as SHA-256, `LE_SESSION` httpOnly cookie, 30 days) is easier to audit than a framework plus adapters. Admin auth (M4) builds on the same session table.
+- **Hosted Stripe Checkout** via the REST API (no card data touches our servers, 3-D Secure handled by Stripe). 3DS is requested for EU buyers and for any order above $3,000. Statement descriptor `LUXEECHO` is set at account level in the Stripe dashboard.
+- **Payment router**: region preference (EU → Mollie, Stripe; elsewhere → Stripe, PayPal). It fails over **at most once and only on technical errors** (timeout, 5xx, 429). Issuer or risk declines are shown to the client and never retried on another provider. PayPal and Mollie adapters follow once the user confirms which providers to open.
+- **Local test provider** is active only when `PAYMENTS_TEST_MODE=true` (compose/dev). It must never be enabled on staging or production.
+- **Webhooks** are verified (signature + 5-minute tolerance) and idempotent (`webhook_events` unique on provider + event id). A paid event is checked against the order's amount and currency; any mismatch, or a payment on an order that is no longer awaiting payment, flags the order for review instead of trusting it.
+- **Charge in the display currency.** Each line is converted with the same rounded price the client saw; discount and tax are applied to that. Duties and taxes are **DDP** using a standard-rate VAT table (US 0 for now). The table must be confirmed by a tax adviser before launch.
+- **Stock is reserved when the order is placed** (conditional decrement, no overselling) for 45 minutes. A worker job every 5 minutes cancels unpaid orders past their reservation and releases stock.
+- **Risk score** (country mismatch, disposable email, new client above $3,000, repeated failed payments). A score of 50 or more sets `review_required`, which blocks shipping until cleared.
+- **Order states** follow DESIGN.md: paid orders move automatically to `qc_pending` (inspection and photography). Illegal transitions return 409. Until the M4 admin, staff advance orders with `scripts/order-advance.ts`.
+- **Guest orders** are opened with an HMAC-signed link (`APP_SECRET`, required in production). A magic-link sign-in claims guest orders with the same email.
+- **Email**: Resend when `RESEND_API_KEY` is set, otherwise Mailpit (`MAILPIT_URL`) locally, otherwise logged only. Sent via the BullMQ notify queue with an inline fallback; `email_logs.dedupe_key` stops duplicates. Newsletter and restock now use double opt-in.
+- **Rate limits** are Redis fixed windows that fail open. `RATE_LIMIT_FACTOR` loosens them for automated tests (compose sets 50; production leaves it unset).
+- **Account deletion** anonymises the client record (orders are kept for accounting) and ends all sessions.

@@ -12,6 +12,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // BullMQ ships optional drivers that should not be bundled; load it from node_modules at runtime.
+  serverExternalPackages: ["bullmq", "ioredis"],
   reactStrictMode: true,
   images: {
     formats: ["image/avif", "image/webp"],
