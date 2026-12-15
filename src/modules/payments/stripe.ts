@@ -77,4 +77,20 @@ export const stripe: PaymentProvider = {
         return { ...base, outcome: "ignored" };
     }
   },
+
+  async syncStatus(providerRef: string): Promise<WebhookResult> {
+    const s = (await pspFetch(`${API}/checkout/sessions/${encodeURIComponent(providerRef)}`, {
+      headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}` },
+    })) as { id: string; status: string; payment_status: string; amount_total: number | null; currency: string | null; metadata?: Record<string, string>; client_reference_id?: string };
+    const outcome = s.status === "complete" && s.payment_status === "paid" ? "paid" : s.status === "expired" ? "expired" : "ignored";
+    return {
+      eventId: `sync:${s.id}:${outcome}`,
+      type: `sync.${s.status}`,
+      outcome,
+      providerRef: s.id,
+      orderId: s.metadata?.order_id ?? s.client_reference_id,
+      amountMinor: s.amount_total != null ? BigInt(s.amount_total) : undefined,
+      currency: s.currency?.toUpperCase(),
+    };
+  },
 };

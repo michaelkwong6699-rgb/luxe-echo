@@ -1,6 +1,16 @@
 import { TechnicalPaymentError, PaymentRejectedError } from "./types";
 
-/** Fetch with a timeout that classifies failures: network/timeout/5xx → technical, 4xx → rejected. */
+/** Pulls a readable message and code out of Stripe, PayPal and Mollie error bodies. */
+export function pspError(body: Record<string, unknown>, status: number) {
+  const stripe = body.error as { message?: string; code?: string } | undefined;
+  if (stripe && typeof stripe === "object") return { message: stripe.message ?? `PSP returned ${status}`, code: stripe.code };
+  const details = body.details as { issue?: string; description?: string }[] | undefined;
+  if (Array.isArray(details) && details[0]) return { message: details[0].description ?? String(body.message ?? status), code: details[0].issue };
+  if (typeof body.detail === "string") return { message: body.detail, code: typeof body.title === "string" ? body.title : undefined };
+  return { message: typeof body.message === "string" ? body.message : `PSP returned ${status}`, code: typeof body.name === "string" ? body.name : undefined };
+}
+
+/** Fetch with a timeout that classifies failures: network/timeout/5xx/429 → technical, other 4xx → rejected. */
 export async function pspFetch(url: string, init: RequestInit & { timeoutMs?: number }) {
   let res: Response;
   try {
@@ -11,8 +21,8 @@ export async function pspFetch(url: string, init: RequestInit & { timeoutMs?: nu
   if (res.status >= 500 || res.status === 429) throw new TechnicalPaymentError(`PSP returned ${res.status}`);
   const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok) {
-    const err = (body.error ?? {}) as { message?: string; code?: string };
-    throw new PaymentRejectedError(err.message ?? `PSP returned ${res.status}`, err.code);
+    const { message, code } = pspError(body, res.status);
+    throw new PaymentRejectedError(message, code, res.status);
   }
   return body;
 }

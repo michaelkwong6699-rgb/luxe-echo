@@ -1,10 +1,12 @@
 import { logger } from "@/lib/logger";
 import { providerPreference, type ProviderId } from "../checkout/regions";
 import { stripe } from "./stripe";
+import { paypal } from "./paypal";
+import { mollie } from "./mollie";
 import { testProvider } from "./test-provider";
 import { TechnicalPaymentError, type CheckoutRequest, type PaymentProvider, type PaymentSession } from "./types";
 
-export const PROVIDERS: Partial<Record<ProviderId, PaymentProvider>> = { stripe, test: testProvider };
+export const PROVIDERS: Partial<Record<ProviderId, PaymentProvider>> = { stripe, paypal, mollie, test: testProvider };
 
 export function getProvider(id: string): PaymentProvider | undefined {
   return PROVIDERS[id as ProviderId];

@@ -6,6 +6,8 @@ import { fromMinor, toMinor } from "@/lib/currency";
 import { logger } from "@/lib/logger";
 import { queueEmail } from "../email/service";
 import type { WebhookResult } from "../payments/types";
+import { getProvider } from "../payments/router";
+import { rateLimit } from "@/lib/security/rate-limit";
 import { signOrderAccess } from "./access";
 import { canTransition } from "./state";
 
@@ -135,6 +137,26 @@ export async function applyPaymentEvent(provider: string, ev: WebhookResult) {
     return { failed: true };
   }
   return { ignored: true };
+}
+
+/**
+ * When the client comes back from a hosted payment page, ask the PSP for the payment's state instead of
+ * waiting for its webhook (late webhooks, or none reachable in a sandbox). Goes through the same
+ * idempotent path as webhooks, so a later webhook for the same payment changes nothing.
+ * Never throws: on any PSP problem the page keeps showing "confirming" and the webhook settles it.
+ */
+export async function reconcilePayment(orderNumber: string) {
+  const payment = await db.payment.findFirst({ where: { order: { number: orderNumber, status: "awaiting_payment" } }, orderBy: { createdAt: "desc" } });
+  if (!payment?.providerRef || payment.status !== "created") return;
+  const provider = getProvider(payment.provider);
+  if (!provider?.syncStatus || !provider.configured()) return;
+  if (!(await rateLimit(`psp-sync:${payment.providerRef}`, 1, 4))) return;
+  try {
+    const ev = await provider.syncStatus(payment.providerRef);
+    if (ev.outcome !== "ignored") await applyPaymentEvent(provider.id, ev);
+  } catch (err) {
+    logger.warn("payment.sync_failed", { order: orderNumber, provider: provider.id, err: String(err) });
+  }
 }
 
 /** Cancels unpaid orders whose reservation has lapsed and returns their stock (runs every few minutes). */

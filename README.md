@@ -14,9 +14,11 @@ Then open <http://localhost:3000> (redirects to `/en`). Compose starts Postgres 
 
 Compose also starts **Mailpit** (<http://localhost:8025>), which catches every email the shop sends locally. Compose runs with `PAYMENTS_TEST_MODE=true`, which adds a local test payment page (approve / decline / cancel) so the full order flow works without any payment account. Never enable it on staging or production.
 
-### Payments sandbox (Stripe)
+### Payments sandbox (Stripe, PayPal, Mollie)
 
 Set `STRIPE_SECRET_KEY` (an `sk_test_…` key) and `STRIPE_WEBHOOK_SECRET` in your shell or `.env` before `docker compose up`, and point a Stripe test webhook (or `stripe listen --forward-to localhost:3000/api/v1/webhooks/stripe`) at `/api/v1/webhooks/stripe`. Checkout then uses hosted Stripe Checkout.
+
+PayPal: set `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET` and `PAYPAL_WEBHOOK_ID` (sandbox app; `PAYPAL_ENV=sandbox`). Mollie: set `MOLLIE_API_KEY` (`test_…`). EU billing addresses prefer Mollie, others Stripe, with PayPal or Stripe as the technical fallback.
 
 ### Moving an order along (until the M4 admin)
 

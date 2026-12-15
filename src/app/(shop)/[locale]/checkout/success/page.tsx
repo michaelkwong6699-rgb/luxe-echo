@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/lib/i18n/navigation";
 import { formatMoney } from "@/lib/currency";
 import { verifyOrderAccess } from "@/modules/orders/access";
-import { findOrderByNumber } from "@/modules/orders/service";
+import { findOrderByNumber, reconcilePayment } from "@/modules/orders/service";
 import { toOrderDTO } from "@/modules/orders/dto";
 import { PAID_STATUSES } from "@/modules/orders/state";
 import { currentCustomer } from "@/modules/auth/session";
@@ -17,12 +17,13 @@ export const metadata = { robots: { index: false } };
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ order?: string; key?: string }> };
 
-/** Order confirmation. Reading it never creates anything, so refreshing is always safe. */
+/** Order confirmation. It only reads, plus an idempotent status check with the PSP, so refreshing is always safe. */
 export default async function SuccessPage({ params, searchParams }: Props) {
   const { locale } = await params;
   const { order: number, key } = await searchParams;
   setRequestLocale(locale);
   if (!number || !verifyOrderAccess(number, key)) notFound();
+  await reconcilePayment(number);
   const row = await findOrderByNumber(number);
   if (!row) notFound();
   const o = toOrderDTO(row);
