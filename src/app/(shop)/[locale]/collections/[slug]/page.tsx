@@ -4,7 +4,7 @@ import { Link } from "@/lib/i18n/navigation";
 import { routing } from "@/lib/i18n/routing";
 import { BRAND } from "@/lib/brand";
 import { getListing } from "@/modules/catalog/service";
-import { toSearchParams, type ListingQuery } from "@/modules/catalog/listing";
+import { listingUrl, type ListingQuery } from "@/modules/catalog/listing";
 import { ProductCard } from "@/components/shop/product-card";
 import { FilterPanel } from "@/components/shop/listing/filter-panel";
 import { SortSelect } from "@/components/shop/listing/sort-select";
@@ -29,10 +29,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   };
 }
 
-const href = (slug: string, q: Partial<ListingQuery>) => {
-  const sp = toSearchParams(q);
-  return `/collections/${slug}${sp.size ? `?${sp}` : ""}`;
-};
+/** Links that only change this listing's query are plain anchors (full page load): see listingUrl. */
+const href = (locale: string, slug: string, q: Partial<ListingQuery>) => listingUrl(locale, `/collections/${slug}`, q);
 
 export default async function CollectionPage({ params, searchParams }: Props) {
   const { locale, slug } = await params;
@@ -84,17 +82,17 @@ export default async function CollectionPage({ params, searchParams }: Props) {
           <ul className="mb-10 flex flex-wrap items-center gap-3">
             {chips.map((c) => (
               <li key={`${c.key}-${c.v}`}>
-                <Link
-                  href={href(slug, { ...query, [c.key]: (query[c.key] as string[]).filter((x) => x !== c.v), page: 1 })}
+                <a
+                  href={href(locale, slug, { ...query, [c.key]: (query[c.key] as string[]).filter((x) => x !== c.v), page: 1 })}
                   className="label-caps inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-[10px] hover:border-ink"
                   aria-label={t("removeFilter", { label: c.label })}
                 >
                   {c.label} <span aria-hidden>×</span>
-                </Link>
+                </a>
               </li>
             ))}
             <li>
-              <Link href={href(slug, { sort: query.sort })} className="label-caps link-hair text-[10px] text-ink-60">{t("clear")}</Link>
+              <a href={href(locale, slug, { sort: query.sort })} className="label-caps link-hair text-[10px] text-ink-60">{t("clear")}</a>
             </li>
           </ul>
         )}
@@ -104,7 +102,7 @@ export default async function CollectionPage({ params, searchParams }: Props) {
             <p className="display text-[40px]">{t("emptyTitle")}</p>
             <p className="mt-4 text-ink-60">{t("emptyBody")}</p>
             <Button asChild variant="outline" className="mt-10">
-              <Link href={href(slug, {})}>{t("clear")}</Link>
+              <a href={href(locale, slug, {})}>{t("clear")}</a>
             </Button>
           </div>
         ) : (
@@ -119,17 +117,17 @@ export default async function CollectionPage({ params, searchParams }: Props) {
 
         {pageCount > 1 && (
           <nav aria-label={t("pagination")} className="mt-20 flex items-center justify-center gap-6">
-            {page > 1 && <Link href={href(slug, { ...query, page: page - 1 })} className="label-caps link-hair" rel="prev">{t("previous")}</Link>}
+            {page > 1 && <a href={href(locale, slug, { ...query, page: page - 1 })} className="label-caps link-hair" rel="prev">{t("previous")}</a>}
             <ol className="flex gap-4">
               {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
                 <li key={n}>
-                  <Link href={href(slug, { ...query, page: n })} aria-current={n === page ? "page" : undefined} className="link-hair tabular text-[13px]">
+                  <a href={href(locale, slug, { ...query, page: n })} aria-current={n === page ? "page" : undefined} className="link-hair tabular text-[13px]">
                     {n}
-                  </Link>
+                  </a>
                 </li>
               ))}
             </ol>
-            {page < pageCount && <Link href={href(slug, { ...query, page: page + 1 })} className="label-caps link-hair" rel="next">{t("next")}</Link>}
+            {page < pageCount && <a href={href(locale, slug, { ...query, page: page + 1 })} className="label-caps link-hair" rel="next">{t("next")}</a>}
           </nav>
         )}
       </section>

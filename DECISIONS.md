@@ -60,3 +60,10 @@ Rollback: none intended for D1, D2, D5, D6 (compliance). D3, D4, D7–D12 are pr
 - **Restock alerts** on sold-out sizes store a `restock:<SKU>` consent + audit entry; the email goes out with the notify worker in M3.
 - Unknown collection/product slugs render the localized not-found page with `noindex`. Because the shop streams behind `loading.tsx`, the HTTP status is 200 rather than 404; acceptable for now, revisit with the SEO pass in M6.
 - E2E tests wait for streamed Suspense segments to be revealed before interacting (production builds reveal them a moment after load).
+
+## 2026-12-16 — Listing filters use full page loads
+
+- **Problem.** In production builds, changing a listing's query (apply filters, remove a filter chip, sort, page) through a client-side transition sometimes did nothing: the server answered, but the router transition stayed suspended and the page never updated. It affected about 1 in 10 changes under load, more on mobile viewports, and only same-route changes (navigating between different pages was unaffected, 60/60). It reproduces on Next 15.5.29 and 15.5.31, and with `experimental.clientSegmentCache`.
+- **Decision.** Query changes on listing pages are ordinary page loads (`listingUrl` + `window.location.assign` / plain anchors). The pages are server-rendered from a 60-second cache, so a full load is quick and always lands on the right results. Links to other pages keep client navigation.
+- **Guard.** `e2e/catalog.spec.ts` repeats filter, chip and sort changes; 360 listing changes in a row passed after the change.
+- **Revisit** with the Next 16 upgrade (M6): if same-route transitions are reliable there, restore soft navigation for a smoother feel.

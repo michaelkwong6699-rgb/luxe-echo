@@ -162,3 +162,15 @@ export function toSearchParams(q: Partial<ListingQuery>): URLSearchParams {
   if (q.page && q.page > 1) sp.set("page", String(q.page));
   return sp;
 }
+
+/**
+ * Full URL of a listing with the given query, locale prefix included.
+ * Listing pages change their query with a normal page load rather than a client-side
+ * transition: Next.js 15 can leave a same-route, new-search-params transition suspended
+ * forever (see DECISIONS.md, 2026-12-16). Server rendering keeps the full load fast.
+ */
+export function listingUrl(locale: string, pathname: string, q: Partial<ListingQuery>): string {
+  const sp = toSearchParams(q);
+  const path = pathname.startsWith(`/${locale}/`) || pathname === `/${locale}` ? pathname : `/${locale}${pathname}`;
+  return `${path}${sp.size ? `?${sp}` : ""}`;
+}
