@@ -78,3 +78,10 @@ Rollback: none intended for D1, D2, D5, D6 (compliance). D3, D4, D7–D12 are pr
 - **Email**: Resend when `RESEND_API_KEY` is set, otherwise Mailpit (`MAILPIT_URL`) locally, otherwise logged only. Sent via the BullMQ notify queue with an inline fallback; `email_logs.dedupe_key` stops duplicates. Newsletter and restock now use double opt-in.
 - **Rate limits** are Redis fixed windows that fail open. `RATE_LIMIT_FACTOR` loosens them for automated tests (compose sets 50; production leaves it unset).
 - **Account deletion** anonymises the client record (orders are kept for accounting) and ends all sessions.
+
+## 2026-12-16 — Listing filters use full page loads
+
+- **Problem.** In production builds, changing a listing's query (apply filters, remove a filter chip, sort, page) through a client-side transition sometimes did nothing: the server answered, but the router transition stayed suspended and the page never updated. It affected about 1 in 10 changes under load, more on mobile viewports, and only same-route changes (navigating between different pages was unaffected, 60/60). It reproduces on Next 15.5.29 and 15.5.31, and with `experimental.clientSegmentCache`.
+- **Decision.** Query changes on listing pages are ordinary page loads (`listingUrl` + `window.location.assign` / plain anchors). The pages are server-rendered from a 60-second cache, so a full load is quick and always lands on the right results. Links to other pages keep client navigation.
+- **Guard.** `e2e/catalog.spec.ts` repeats filter, chip and sort changes; 360 listing changes in a row passed after the change.
+- **Revisit** with the Next 16 upgrade (M6): if same-route transitions are reliable there, restore soft navigation for a smoother feel.

@@ -6,6 +6,15 @@ async function open(page: Page, url?: string) {
   await expect(page.locator('div[hidden][id^="S:"]')).toHaveCount(0);
 }
 
+/** After a full page load: streamed segments revealed and the listing controls hydrated. */
+async function settledListing(page: Page) {
+  await expect(page.locator('div[hidden][id^="S:"]')).toHaveCount(0);
+  await page.waitForFunction(() => {
+    const el = document.querySelector('[data-testid="sort-select"]');
+    return !!el && Object.keys(el).some((k) => k.startsWith("__reactProps"));
+  });
+}
+
 async function chooseFirstAvailableSize(page: Page) {
   const sizes = page.getByRole("group", { name: "Size" }).locator("button[aria-pressed]");
   const count = await sizes.count();
@@ -22,6 +31,7 @@ async function chooseFirstAvailableSize(page: Page) {
 test.describe("collections", () => {
   test("lists a category and filters by colour through the URL", async ({ page }) => {
     await open(page, "/en/collections/bags");
+    await settledListing(page);
     await expect(page.getByRole("heading", { level: 1, name: "Bags" })).toBeVisible();
     const grid = page.getByTestId("product-grid");
     const total = await grid.getByRole("listitem").count();
@@ -31,10 +41,37 @@ test.describe("collections", () => {
     await page.getByRole("checkbox", { name: /^Ink/ }).check();
     await page.getByTestId("filter-apply").click();
     await expect(page).toHaveURL(/color=Ink/);
+    await settledListing(page);
     await expect(page.getByTestId("filter-button")).toHaveText(/\(1\)/);
     const filtered = await grid.getByRole("listitem").count();
     expect(filtered).toBeGreaterThan(0);
     expect(filtered).toBeLessThan(total);
+  });
+
+  // Regression: in production builds a client-side transition to the same listing with new
+  // search params could stay suspended, so the click did nothing. Repeat to catch intermittent hangs.
+  test("filter, filter chip and sort changes always apply", async ({ page }) => {
+    await open(page, "/en/collections/bags");
+    await settledListing(page);
+    for (let round = 0; round < 4; round++) {
+      await page.getByTestId("filter-button").click();
+      await page.getByRole("checkbox", { name: /^Ink/ }).check();
+      await page.getByTestId("filter-apply").click();
+      await expect(page).toHaveURL(/color=Ink/, { timeout: 10_000 });
+      await settledListing(page);
+      await expect(page.getByTestId("filter-button")).toHaveText(/\(1\)/);
+
+      await page.getByRole("link", { name: "Remove filter: Ink" }).click();
+      await expect(page).not.toHaveURL(/color=/, { timeout: 10_000 });
+      await settledListing(page);
+      await expect(page.getByTestId("filter-button")).toHaveText(/^Filter$/);
+
+      const sort = round % 2 ? "price-desc" : "price-asc";
+      await page.getByTestId("sort-select").selectOption(sort);
+      await expect(page).toHaveURL(new RegExp(`sort=${sort}`), { timeout: 10_000 });
+      await settledListing(page);
+      await expect(page.getByTestId("sort-select")).toHaveValue(sort);
+    }
   });
 
   test("sorts by price, low to high", async ({ page }) => {

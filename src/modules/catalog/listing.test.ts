@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyListing, listingQuerySchema, toSearchParams, type ListingItem } from "./listing";
+import { applyListing, listingQuerySchema, listingUrl, toSearchParams, type ListingItem } from "./listing";
 
 const v = (size: string | null, color: string, price: number, stock = 1) => ({
   size, color, colorHex: "#000000", priceMinor: BigInt(price * 100), stock,
@@ -42,5 +42,13 @@ describe("listing", () => {
 
   it("round-trips to URL params without defaults", () => {
     expect(toSearchParams(q({ size: "38", sort: "featured", page: "1" })).toString()).toBe("size=38");
+  });
+});
+
+describe("listingUrl", () => {
+  it("adds the locale once and drops default values", () => {
+    expect(listingUrl("en", "/collections/bags", { color: ["Ink"], sort: "featured", page: 1 })).toBe("/en/collections/bags?color=Ink");
+    expect(listingUrl("de", "/de/collections/bags", { sort: "price-asc", page: 2 })).toBe("/de/collections/bags?sort=price-asc&page=2");
+    expect(listingUrl("fr", "/collections/all", {})).toBe("/fr/collections/all");
   });
 });

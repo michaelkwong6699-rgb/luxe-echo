@@ -1,13 +1,13 @@
 "use client";
 
 import { useId } from "react";
-import { useTranslations } from "next-intl";
-import { useRouter, usePathname } from "@/lib/i18n/navigation";
-import { SORTS, toSearchParams, type ListingQuery, type Sort } from "@/modules/catalog/listing";
+import { useLocale, useTranslations } from "next-intl";
+import { usePathname } from "@/lib/i18n/navigation";
+import { SORTS, listingUrl, type ListingQuery, type Sort } from "@/modules/catalog/listing";
 
 export function SortSelect({ query }: { query: ListingQuery }) {
   const t = useTranslations("listing");
-  const router = useRouter();
+  const locale = useLocale();
   const pathname = usePathname();
   const id = useId();
   return (
@@ -16,10 +16,7 @@ export function SortSelect({ query }: { query: ListingQuery }) {
       <select
         id={id}
         value={query.sort}
-        onChange={(e) => {
-          const sp = toSearchParams({ ...query, sort: e.target.value as Sort, page: 1 });
-          router.push(`${pathname}${sp.size ? `?${sp}` : ""}`, { scroll: false });
-        }}
+        onChange={(e) => window.location.assign(listingUrl(locale, pathname, { ...query, sort: e.target.value as Sort, page: 1 }))}
         className="cursor-pointer border-0 bg-transparent text-[13px]"
         data-testid="sort-select"
       >
