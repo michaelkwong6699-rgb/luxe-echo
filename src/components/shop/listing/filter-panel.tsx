@@ -1,17 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
-import { useRouter, usePathname } from "@/lib/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { usePathname } from "@/lib/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import type { Facets, ListingQuery } from "@/modules/catalog/listing";
-import { toSearchParams } from "@/modules/catalog/listing";
+import { listingUrl } from "@/modules/catalog/listing";
 
 type Multi = "category" | "size" | "color" | "price";
 
 export function FilterPanel({ facets, query, total, showCategory }: { facets: Facets; query: ListingQuery; total: number; showCategory: boolean }) {
   const t = useTranslations("listing");
-  const router = useRouter();
+  const locale = useLocale();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<ListingQuery>(query);
@@ -40,9 +40,8 @@ export function FilterPanel({ facets, query, total, showCategory }: { facets: Fa
     });
 
   const apply = () => {
-    const sp = toSearchParams({ ...draft, page: 1 });
-    router.push(`${pathname}${sp.size ? `?${sp}` : ""}`, { scroll: false });
     setOpen(false);
+    window.location.assign(listingUrl(locale, pathname, { ...draft, page: 1 }));
   };
   const activeCount = query.size.length + query.color.length + query.price.length + query.category.length + (query.inStock ? 1 : 0);
 
