@@ -52,6 +52,9 @@ test.describe("checkout", () => {
     await fillCheckout(page, email);
     await expect(page.getByTestId("checkout-total")).toHaveText("$1,450");
     await expect(page.getByTestId("checkout-tax")).toHaveText("$0");
+    // Only the local test provider has credentials here, so it is the one option, preselected.
+    await expect(page.getByTestId("payment-options").getByRole("radio")).toHaveCount(1);
+    await expect(page.getByTestId("payment-option-test").getByRole("radio")).toBeChecked();
 
     await page.getByTestId("place-order").click();
     await expect(page).toHaveURL(/checkout\/test-pay/);
@@ -114,6 +117,7 @@ test.describe("checkout", () => {
     await expect(page.getByRole("heading", { name: "Your payment didn't go through." })).toBeVisible();
     await expect(page.getByTestId("bag-button")).not.toContainText("(0)");
 
+    await expect(page.getByTestId("payment-option-test").getByRole("radio")).toBeChecked();
     await page.getByTestId("retry-payment").click();
     await page.getByTestId("test-pay-approve").click();
     await expect(page.getByTestId("order-confirmation")).toHaveAttribute("data-status", "qc_pending", { timeout: 15_000 });
@@ -144,6 +148,24 @@ test.describe("checkout", () => {
     const b = await (await request.post("/api/v1/orders", { data: body, headers: { "Idempotency-Key": key } })).json();
     expect(a.data.orderNumber).toMatch(/^LE-\d{4}-\d{4}$/);
     expect(b.data.orderNumber).toBe(a.data.orderNumber);
+  });
+
+  test("payment options follow the configuration and an unavailable choice holds no stock", async ({ request }) => {
+    const options = await (await request.post("/api/v1/checkout/payment-options", { data: { country: "US", currency: "USD" } })).json();
+    expect(options.data).toEqual([{ provider: "test", methods: ["test"] }]);
+
+    const product = await (await request.get("/api/v1/products/motet-mini-bag")).json();
+    const variant = product.data.variants.find((v: { stock: number }) => v.stock > 0);
+    await request.post("/api/v1/cart/items", { data: { variantId: variant.id, quantity: 1 } });
+    const body = {
+      email: uniqueEmail("method"), currency: "USD", locale: "en", acceptsTerms: true, paymentProvider: "infini",
+      shipping: { firstName: "Ada", lastName: "L", line1: "1 St", city: "NYC", postalCode: "10001", country: "US", phone: "1" },
+    };
+    const res = await request.post("/api/v1/orders", { data: body, headers: { "Idempotency-Key": `e2e-${Date.now()}-method` } });
+    expect(res.status()).toBe(422);
+    expect((await res.json()).error.code).toBe("method_unavailable");
+    const after = await (await request.get("/api/v1/products/motet-mini-bag")).json();
+    expect(after.data.variants.find((v: { id: string }) => v.id === variant.id).stock).toBe(variant.stock);
   });
 
   test("webhooks reject unsigned events", async ({ request }) => {

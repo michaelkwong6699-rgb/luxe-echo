@@ -10,6 +10,7 @@ import { currentCustomer } from "@/modules/auth/session";
 import { Button } from "@/components/ui/button";
 import { OrderStatusWatch } from "@/components/shop/checkout/order-status-watch";
 import { RetryPayment } from "@/components/shop/checkout/retry-payment";
+import { orderCountry } from "@/modules/checkout/service";
 import { ClaimAccount } from "@/components/shop/checkout/claim-account";
 
 export const dynamic = "force-dynamic";
@@ -76,7 +77,7 @@ export default async function SuccessPage({ params, searchParams }: Props) {
         <>
           <h1 className="display mt-4 text-[44px] md:text-[56px]">{t("failedTitle")}</h1>
           <p className="mt-6 text-ink-60">{t("failedBody")}</p>
-          <RetryPayment order={o.number} accessKey={key!} />
+          <RetryPayment order={o.number} accessKey={key!} country={orderCountry(row)} currency={row.currency} lastProvider={row.paymentProvider} />
         </>
       )}
 

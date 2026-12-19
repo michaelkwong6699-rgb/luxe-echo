@@ -359,7 +359,32 @@
     "linkSent": "Check your inbox for your sign-in link.",
     "orderNumber": "Order",
     "continue": "Continue exploring",
-    "testPayBack": "Return without paying"
+    "testPayBack": "Return without paying",
+    "pay": {
+      "legend": "Payment method",
+      "loading": "Finding payment methods…",
+      "chooseCountry": "Choose a country to see payment methods.",
+      "none": "No payment method is available for this billing country right now. Please contact Client Care.",
+      "via": "Completed on {partner}'s secure page",
+      "stablecoinNote": "Pay from your wallet with a supported stablecoin. Your wallet may charge a network fee.",
+      "methods": {
+        "card": "Card",
+        "apple_pay": "Apple Pay",
+        "google_pay": "Google Pay",
+        "paypal": "PayPal",
+        "ideal": "iDEAL",
+        "bancontact": "Bancontact",
+        "stablecoin": "Stablecoin",
+        "test": "Test payment"
+      },
+      "partners": {
+        "stripe": "Stripe",
+        "paypal": "PayPal",
+        "mollie": "Mollie",
+        "infini": "Infini",
+        "test": "the local test"
+      }
+    }
   },
   "account": {
     "title": "Your account",

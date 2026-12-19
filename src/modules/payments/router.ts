@@ -1,32 +1,73 @@
 import { logger } from "@/lib/logger";
-import { providerPreference, type ProviderId } from "../checkout/regions";
+import type { ProviderId } from "../checkout/regions";
+import { loadPaymentSettings, providerOrder, type PaymentSettings } from "./config";
 import { stripe } from "./stripe";
 import { paypal } from "./paypal";
 import { mollie } from "./mollie";
+import { infini } from "./infini";
 import { testProvider } from "./test-provider";
-import { TechnicalPaymentError, type CheckoutRequest, type PaymentProvider, type PaymentSession } from "./types";
+import {
+  PaymentMethodUnavailableError,
+  TechnicalPaymentError,
+  type CheckoutRequest,
+  type PaymentOption,
+  type PaymentProvider,
+  type PaymentSession,
+} from "./types";
 
-export const PROVIDERS: Partial<Record<ProviderId, PaymentProvider>> = { stripe, paypal, mollie, test: testProvider };
+export const PROVIDERS: Partial<Record<ProviderId, PaymentProvider>> = { stripe, paypal, mollie, infini, test: testProvider };
 
 export function getProvider(id: string): PaymentProvider | undefined {
   return PROVIDERS[id as ProviderId];
 }
 
-/** Configured providers in the region's preferred order; the local test provider only when nothing real is configured. */
-export function providersFor(country: string, registry = PROVIDERS): PaymentProvider[] {
-  const real = providerPreference(country)
-    .map((id) => registry[id])
-    .filter((p): p is PaymentProvider => !!p && p.configured());
-  if (real.length) return real;
-  return registry.test?.configured() ? [registry.test] : [];
+let reported = "";
+/** Current settings; configuration problems are logged once (and fail `npm run preflight`). */
+export function paymentSettings(): PaymentSettings {
+  const { settings, problems } = loadPaymentSettings();
+  const key = problems.join("|");
+  if (key && key !== reported) logger.error("payments.config_invalid", { problems });
+  reported = key;
+  return settings;
 }
 
 /**
- * Creates a hosted payment session. Fails over to the next provider at most once, and only for
- * technical failures (DESIGN.md §7.3.2). Rejections propagate so the client can choose what to do.
+ * Providers offered for a billing country and currency, in the region's configured order. The local
+ * test provider is used only when no real provider is available.
  */
-export async function createPaymentSession(req: CheckoutRequest, country: string, registry = PROVIDERS): Promise<PaymentSession> {
-  const candidates = providersFor(country, registry).slice(0, 2);
+export function providersFor(country: string, currency = "USD", registry = PROVIDERS, settings = paymentSettings()): PaymentProvider[] {
+  const usable = (p: PaymentProvider | undefined): p is PaymentProvider =>
+    !!p && p.configured() && (p.supportsCurrency?.(currency) ?? true) && p.methods(country).length > 0;
+  const real = providerOrder(country, settings).map((id) => registry[id]).filter(usable);
+  if (real.length) return real;
+  return usable(registry.test) ? [registry.test] : [];
+}
+
+/** What checkout shows: each available provider with the methods its hosted page offers there. */
+export function paymentOptions(country: string, currency: string, registry = PROVIDERS, settings = paymentSettings()): PaymentOption[] {
+  return providersFor(country, currency, registry, settings).map((p) => ({ provider: p.id, methods: p.methods(country) }));
+}
+
+/**
+ * Creates a hosted payment session.
+ * - When the client picked a provider, only that provider is used: a technical failure is reported so
+ *   they can try again or pick another method, never silently moved to a different one.
+ * - Otherwise the region's first provider is used, failing over at most once and only for technical
+ *   failures (DESIGN.md §7.3.2). Rejections always propagate.
+ */
+export async function createPaymentSession(
+  req: CheckoutRequest,
+  opts: { provider?: ProviderId } = {},
+  registry = PROVIDERS,
+  settings?: PaymentSettings,
+): Promise<PaymentSession> {
+  const available = providersFor(req.country, req.currency, registry, settings ?? paymentSettings());
+  if (opts.provider) {
+    const chosen = available.find((p) => p.id === opts.provider);
+    if (!chosen) throw new PaymentMethodUnavailableError(`${opts.provider} is not available for ${req.country}/${req.currency}`);
+    return chosen.createSession(req);
+  }
+  const candidates = available.slice(0, 2);
   if (!candidates.length) throw new TechnicalPaymentError("No payment provider is configured.");
   try {
     return await candidates[0]!.createSession(req);

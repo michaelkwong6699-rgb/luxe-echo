@@ -18,6 +18,8 @@ function form(params: Record<string, string | number | undefined>) {
 export const stripe: PaymentProvider = {
   id: "stripe",
   configured: () => Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET),
+  // Hosted Checkout shows Apple Pay and Google Pay on supported devices alongside cards.
+  methods: () => ["card", "apple_pay", "google_pay"],
 
   async createSession(req: CheckoutRequest) {
     const body = form({

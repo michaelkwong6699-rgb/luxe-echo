@@ -10,6 +10,9 @@ import { reindexProducts } from "./modules/search/service";
 import { sendEmail, type EmailJob } from "./modules/email/service";
 import { expireUnpaidOrders } from "./modules/orders/service";
 import { getQueue } from "./lib/queue";
+import { assertSafeRuntime } from "./lib/release-guard";
+
+assertSafeRuntime();
 
 const handlers: Record<string, (job: Job) => Promise<void>> = {
   async [QUEUES.notify](job) {

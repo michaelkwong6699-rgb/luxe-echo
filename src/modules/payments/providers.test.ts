@@ -5,7 +5,7 @@ import { stripe } from "./stripe";
 import { WebhookVerificationError } from "./types";
 
 const req = {
-  orderId: "ord_1", orderNumber: "LE-2612-0001", email: "client@example.com", currency: "EUR", amountMinor: 384000n,
+  orderId: "ord_1", country: "DE", orderNumber: "LE-2612-0001", email: "client@example.com", currency: "EUR", amountMinor: 384000n,
   description: "Cadence Tote", threeDS: true, locale: "de", successUrl: "https://shop.example/de/checkout/success?order=LE-2612-0001&key=k",
   cancelUrl: "https://shop.example/de/checkout?cancelled=1", attempt: 1,
 };

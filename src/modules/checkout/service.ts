@@ -4,8 +4,9 @@ import { BRAND, formatOrderNumber } from "@/lib/brand";
 import { fromMinor, toMinor } from "@/lib/currency";
 import { logger } from "@/lib/logger";
 import { getRates } from "../catalog/service";
-import { createPaymentSession } from "../payments/router";
-import { PaymentRejectedError, TechnicalPaymentError } from "../payments/types";
+import { createPaymentSession, providersFor } from "../payments/router";
+import { PaymentMethodUnavailableError, PaymentRejectedError, TechnicalPaymentError } from "../payments/types";
+import type { ProviderId } from "./regions";
 import { buildQuote, type QuoteLineInput } from "./quote";
 import { requiresThreeDS } from "./regions";
 import { RISK_REVIEW_THRESHOLD, scoreRisk } from "./risk";
@@ -13,7 +14,7 @@ import type { CheckoutInput } from "./schema";
 import { signOrderAccess } from "../orders/access";
 
 export class CheckoutError extends Error {
-  constructor(public code: "empty_bag" | "out_of_stock" | "payment_unavailable" | "payment_rejected" | "not_found", message: string, public status = 409) {
+  constructor(public code: "empty_bag" | "out_of_stock" | "payment_unavailable" | "payment_rejected" | "method_unavailable" | "not_found", message: string, public status = 409) {
     super(message);
   }
 }
@@ -60,10 +61,14 @@ interface Meta { ip?: string; userAgent?: string | null; customerId?: string | n
 /** Creates the order (stock reserved, prices locked) and a hosted payment session. Idempotent per key. */
 export async function placeOrder(cartToken: string | undefined, input: CheckoutInput, idempotencyKey: string, meta: Meta) {
   const existing = await db.order.findUnique({ where: { idempotencyKey }, include: { payments: true } });
-  if (existing) return startPayment(existing.id, input.locale);
+  if (existing) return startPayment(existing.id, input.locale, input.paymentProvider);
 
   const { cart, discount, quote } = await quoteCart(cartToken, input.shipping.country, input.currency);
   const billing = input.billingSameAsShipping ? input.shipping : input.billing!;
+  // Check the chosen payment option before holding any stock.
+  if (input.paymentProvider && !providersFor(billing.country, input.currency).some((p) => p.id === input.paymentProvider)) {
+    throw new CheckoutError("method_unavailable", "This payment method isn't available for your billing country or currency. Please choose another.", 422);
+  }
   const now = new Date();
 
   const [priorPaid, recentFailures, owner] = await Promise.all([
@@ -136,22 +141,31 @@ export async function placeOrder(cartToken: string | undefined, input: CheckoutI
       await db.address.create({ data: { ...a, company: company || null, line2: line2 || null, region: region || null, phone: phone || null, customerId: meta.customerId, isDefault: true } });
     }
   }
-  return startPayment(order.id, input.locale);
+  return startPayment(order.id, input.locale, input.paymentProvider);
 }
 
-/** Opens a payment session for an unpaid order (first attempt, or a retry after a failure). */
-export async function startPayment(orderId: string, locale: string) {
+/** Billing country of an order (falls back to the delivery country). */
+export function orderCountry(order: { billingAddress: unknown; shippingAddress: unknown }): string {
+  return (order.billingAddress as { country: string } | null)?.country ?? (order.shippingAddress as { country: string }).country;
+}
+
+/**
+ * Opens a payment session for an unpaid order (first attempt, or a retry after a failure).
+ * `provider` is the client's choice at checkout; without one the region's first provider is used.
+ */
+export async function startPayment(orderId: string, locale: string, provider?: ProviderId) {
   const order = await db.order.findUniqueOrThrow({ where: { id: orderId }, include: { items: true, payments: true } });
   const access = signOrderAccess(order.number);
   const orderUrl = `${BRAND.siteUrl}/${locale}/checkout/success?order=${order.number}&key=${access}`;
   if (order.status !== "awaiting_payment") return { orderNumber: order.number, redirectUrl: orderUrl };
-  const country = (order.billingAddress as { country: string } | null)?.country ?? (order.shippingAddress as { country: string }).country;
+  const country = orderCountry(order);
   const rate = order.currency === "USD" ? "1" : ((await getRates())[order.currency as "EUR"] ?? "1");
   const usdApprox = (toMinor(order.grandTotal.toString()) * 10_000n) / toMinor(rate) / 100n; // total ÷ rate
   try {
     const session = await createPaymentSession(
       {
         orderId: order.id,
+        country,
         orderNumber: order.number,
         email: order.email,
         currency: order.currency,
@@ -162,8 +176,9 @@ export async function startPayment(orderId: string, locale: string) {
         successUrl: orderUrl,
         cancelUrl: `${BRAND.siteUrl}/${locale}/checkout?order=${order.number}&key=${access}&cancelled=1`,
         attempt: order.payments.length + 1,
+        expiresAt: order.reservedUntil ?? undefined,
       },
-      country,
+      { provider },
     );
     await db.$transaction([
       db.payment.create({ data: { orderId: order.id, provider: session.provider, providerRef: session.providerRef, amount: order.grandTotal, currency: order.currency, status: "created" } }),
@@ -172,6 +187,7 @@ export async function startPayment(orderId: string, locale: string) {
     return { orderNumber: order.number, redirectUrl: session.redirectUrl };
   } catch (err) {
     logger.warn("payment.session_failed", { order: order.number, err: String(err) });
+    if (err instanceof PaymentMethodUnavailableError) throw new CheckoutError("method_unavailable", "This payment method isn't available for your billing country or currency. Please choose another.", 422);
     if (err instanceof PaymentRejectedError) throw new CheckoutError("payment_rejected", "Payment could not be started. Please try another method or contact Client Care.", 402);
     if (err instanceof TechnicalPaymentError) throw new CheckoutError("payment_unavailable", "Payment is briefly unavailable. Your pieces are held for 45 minutes; please try again in a moment.", 503);
     throw err;
