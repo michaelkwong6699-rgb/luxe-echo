@@ -48,6 +48,8 @@ async function getPayment(id: string) {
 export const mollie: PaymentProvider = {
   id: "mollie",
   configured: () => Boolean(process.env.MOLLIE_API_KEY),
+  // Local methods follow what is switched on for the Mollie profile; these are the ones we expect.
+  methods: (country) => (country === "NL" ? ["card", "ideal"] : country === "BE" ? ["card", "bancontact"] : ["card"]),
 
   async createSession(req: CheckoutRequest) {
     const webhookUrl = mollieWebhookUrl(req.successUrl);

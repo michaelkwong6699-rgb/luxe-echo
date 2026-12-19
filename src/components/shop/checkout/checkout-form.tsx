@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { formatMoney } from "@/lib/currency";
 import { useShop } from "../shop-provider";
 import { AddressFields, Field, type Country, type FieldErrors } from "./address-fields";
+import { PaymentOptions, usePaymentOptions, useSelectedProvider } from "./payment-options";
 import type { QuoteDTO } from "@/modules/checkout/quote";
 
 const KEY_STORAGE = "le_checkout_key";
@@ -52,6 +53,10 @@ export function CheckoutForm({
   const { cart, cartReady, currency } = useShop();
   const [country, setCountry] = useState(defaultAddress?.country ?? "");
   const [billingSame, setBillingSame] = useState(true);
+  const [billingCountry, setBillingCountry] = useState("");
+  const payCountry = billingSame ? country : billingCountry;
+  const payment = usePaymentOptions(payCountry, currency);
+  const [provider, setProvider] = useSelectedProvider(payment.options);
   const [quote, setQuote] = useState<QuoteDTO | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -81,6 +86,7 @@ export function CheckoutForm({
       locale,
       acceptsMarketing: fd.get("acceptsMarketing") === "on",
       acceptsTerms: fd.get("acceptsTerms") === "on",
+      paymentProvider: provider ?? undefined,
     };
     setBusy(true);
     setErrors({});
@@ -92,7 +98,9 @@ export function CheckoutForm({
         window.location.assign(json.data.redirectUrl);
         return;
       }
-      if (res.status < 500 && res.status !== 503) sessionStorage.removeItem(KEY_STORAGE); // no order was created
+      // No order was created (validation, empty bag…): start afresh next time. When the order exists but its
+      // payment could not start, keep the key so trying again reuses the order that already holds the pieces.
+      if (res.status < 500 && !["payment_rejected", "method_unavailable"].includes(json?.error?.code)) sessionStorage.removeItem(KEY_STORAGE);
       setErrors(json?.error?.fields ?? {});
       setFormError(json?.error?.fields ? t("error") : (json?.error?.message ?? t("error")));
     } catch {
@@ -153,9 +161,12 @@ export function CheckoutForm({
           {!billingSame && (
             <div className="mt-8">
               <h3 className="label-caps mb-6">{t("billingAddress")}</h3>
-              <AddressFields prefix="billing" countries={countries} errors={errors} />
+              <AddressFields prefix="billing" countries={countries} errors={errors} onCountryChange={setBillingCountry} />
             </div>
           )}
+          <div className="mt-10">
+            <PaymentOptions options={payment.options} loaded={payment.loaded} hasCountry={!!payCountry} value={provider} onChange={setProvider} />
+          </div>
           <p className="mt-8 text-[13px] leading-relaxed text-ink-60">{t("paymentNote")} {t("statement")}</p>
           <div className="mt-8 space-y-4 text-[14px]">
             <label className="flex cursor-pointer items-start gap-3">
@@ -173,7 +184,7 @@ export function CheckoutForm({
             </label>
             {errors.acceptsTerms && <p className="text-[12px] text-danger">{errors.acceptsTerms[0]}</p>}
           </div>
-          <Button type="submit" size="lg" className="mt-10 w-full" disabled={busy || !cartReady} data-testid="place-order">
+          <Button type="submit" size="lg" className="mt-10 w-full" disabled={busy || !cartReady || (payment.loaded && !payment.options.length)} data-testid="place-order">
             {busy ? t("placing") : t("placeOrder")}
           </Button>
         </Step>

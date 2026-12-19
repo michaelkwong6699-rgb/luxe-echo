@@ -76,6 +76,7 @@ async function captureIfApproved(orderRef: string): Promise<PayPalOrder> {
 export const paypal: PaymentProvider = {
   id: "paypal",
   configured: () => Boolean(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET && process.env.PAYPAL_WEBHOOK_ID),
+  methods: () => ["paypal"],
 
   async createSession(req: CheckoutRequest) {
     const order = (await call("/v2/checkout/orders", {

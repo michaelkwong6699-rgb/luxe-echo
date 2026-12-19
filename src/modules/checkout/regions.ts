@@ -28,14 +28,8 @@ export function taxMinor(netMinor: bigint, country: string): bigint {
   return (netMinor * bp + 5_000n) / 10_000n;
 }
 
-export type ProviderId = "stripe" | "paypal" | "mollie" | "test";
-
-/** Preferred PSP order for a billing country. Unconfigured providers are filtered out by the payment router. */
-export function providerPreference(country: string): ProviderId[] {
-  if (isEU(country)) return ["mollie", "stripe"];
-  if (country === "US" || country === "CA") return ["stripe", "paypal"];
-  return ["stripe", "paypal"];
-}
+export const PROVIDER_IDS = ["stripe", "paypal", "mollie", "infini", "test"] as const;
+export type ProviderId = (typeof PROVIDER_IDS)[number];
 
 /** 3DS: always for EU (SCA), and for any order above $3,000 everywhere (DESIGN.md §7.3.4). */
 export function requiresThreeDS(country: string, usdTotalMinor: bigint): boolean {

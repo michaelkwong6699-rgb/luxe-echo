@@ -6,6 +6,7 @@ import { countryOptions } from "@/modules/checkout/countries";
 import { verifyOrderAccess } from "@/modules/orders/access";
 import { CheckoutForm } from "@/components/shop/checkout/checkout-form";
 import { RetryPayment } from "@/components/shop/checkout/retry-payment";
+import { orderCountry } from "@/modules/checkout/service";
 
 export const dynamic = "force-dynamic";
 
@@ -25,13 +26,13 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
 
   // Returned from the payment page without paying: offer to try again for the same order.
   if (sp.cancelled && sp.order && verifyOrderAccess(sp.order, sp.key)) {
-    const order = await db.order.findUnique({ where: { number: sp.order }, select: { status: true } });
+    const order = await db.order.findUnique({ where: { number: sp.order }, select: { status: true, currency: true, paymentProvider: true, billingAddress: true, shippingAddress: true } });
     if (order?.status === "awaiting_payment") {
       return (
         <div className="container-luxe max-w-[720px] pb-32 pt-20">
           <h1 className="display text-[44px] md:text-[56px]">{t("cancelledTitle")}</h1>
           <p className="mt-6 text-ink-60">{t("cancelledBody")}</p>
-          <RetryPayment order={sp.order} accessKey={sp.key!} />
+          <RetryPayment order={sp.order} accessKey={sp.key!} country={orderCountry(order)} currency={order.currency} lastProvider={order.paymentProvider} />
         </div>
       );
     }

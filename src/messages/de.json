@@ -359,7 +359,32 @@
     "linkSent": "TODO_TRANSLATE",
     "orderNumber": "TODO_TRANSLATE",
     "continue": "TODO_TRANSLATE",
-    "testPayBack": "TODO_TRANSLATE"
+    "testPayBack": "TODO_TRANSLATE",
+    "pay": {
+      "legend": "TODO_TRANSLATE",
+      "loading": "TODO_TRANSLATE",
+      "chooseCountry": "TODO_TRANSLATE",
+      "none": "TODO_TRANSLATE",
+      "via": "TODO_TRANSLATE",
+      "stablecoinNote": "TODO_TRANSLATE",
+      "methods": {
+        "card": "TODO_TRANSLATE",
+        "apple_pay": "Apple Pay",
+        "google_pay": "Google Pay",
+        "paypal": "PayPal",
+        "ideal": "iDEAL",
+        "bancontact": "Bancontact",
+        "stablecoin": "TODO_TRANSLATE",
+        "test": "TODO_TRANSLATE"
+      },
+      "partners": {
+        "stripe": "Stripe",
+        "paypal": "PayPal",
+        "mollie": "Mollie",
+        "infini": "Infini",
+        "test": "TODO_TRANSLATE"
+      }
+    }
   },
   "account": {
     "title": "TODO_TRANSLATE",

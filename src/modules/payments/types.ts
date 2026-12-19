@@ -2,6 +2,8 @@ import type { ProviderId } from "../checkout/regions";
 
 export interface CheckoutRequest {
   orderId: string;
+  /** Billing country (ISO 3166-1 alpha-2); decides which methods a provider may show. */
+  country: string;
   orderNumber: string;
   email: string;
   currency: string; // ISO 4217, upper case
@@ -12,6 +14,16 @@ export interface CheckoutRequest {
   successUrl: string;
   cancelUrl: string;
   attempt: number;
+  /** When the stock reservation lapses; a provider with its own expiry should not outlive it. */
+  expiresAt?: Date;
+}
+
+/** What the client can pay with on a provider's hosted page (shown at checkout). */
+export type PaymentMethod = "card" | "apple_pay" | "google_pay" | "paypal" | "ideal" | "bancontact" | "stablecoin" | "test";
+
+export interface PaymentOption {
+  provider: ProviderId;
+  methods: PaymentMethod[];
 }
 
 export interface PaymentSession {
@@ -44,6 +56,10 @@ export interface PaymentProvider {
    * so the order confirms even when a webhook is late). Must be safe to call repeatedly.
    */
   syncStatus?(providerRef: string): Promise<WebhookResult>;
+  /** Methods the hosted page offers for this billing country; an empty list hides the provider there. */
+  methods(country: string): PaymentMethod[];
+  /** Whether the provider can charge in this currency (default: yes). */
+  supportsCurrency?(currency: string): boolean;
 }
 
 /** The PSP could not be reached or failed on its side (timeout, network, 5xx). The only case that may fail over (DESIGN.md §7.3.2). */
@@ -60,3 +76,6 @@ export class PaymentRejectedError extends Error {
 }
 
 export class WebhookVerificationError extends Error {}
+
+/** The client chose a provider that is not offered for this country or currency. */
+export class PaymentMethodUnavailableError extends Error {}

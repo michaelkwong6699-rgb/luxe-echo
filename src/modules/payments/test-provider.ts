@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { isPublicSite } from "@/lib/release-guard";
 import { verifyTimestampedSignature } from "./signature";
 import { WebhookVerificationError, type PaymentProvider, type WebhookResult } from "./types";
 
@@ -9,11 +10,13 @@ import { WebhookVerificationError, type PaymentProvider, type WebhookResult } fr
  */
 export const TEST_WEBHOOK_SECRET = "le_test_webhook_secret_not_for_production";
 
-export const testModeEnabled = () => process.env.PAYMENTS_TEST_MODE === "true";
+/** Also off on any public site, even if the flag was left on (the server refuses to start then anyway). */
+export const testModeEnabled = () => process.env.PAYMENTS_TEST_MODE === "true" && !isPublicSite();
 
 export const testProvider: PaymentProvider = {
   id: "test",
   configured: testModeEnabled,
+  methods: () => ["test"],
 
   async createSession(req) {
     const ref = `test_cs_${randomBytes(12).toString("hex")}`;
