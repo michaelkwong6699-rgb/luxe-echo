@@ -57,6 +57,22 @@ ${itemsTable(o)}`;
     };
   },
 
+  qcPhotos(o: { number: string; name: string; url: string; items: { title: string; variant: string | null; photos: string[] }[] }): Rendered {
+    const items = o.items
+      .map((i) => `<p style="margin:24px 0 8px"><strong>${esc(i.title)}</strong>${i.variant ? ` <span style="color:#7A746B">${esc(i.variant)}</span>` : ""}</p>
+<p style="margin:0">${i.photos.slice(0, 6).map((p) => `<a href="${esc(o.url)}"><img src="${esc(p)}" width="160" alt="Inspection photograph of ${esc(i.title)}" style="display:inline-block;width:160px;height:auto;margin:0 8px 8px 0;border:1px solid #E4DED3"></a>`).join("")}</p>`)
+      .join("");
+    const body = `<p style="margin:0">Dear ${esc(o.name)},</p>
+<p>Your piece has passed the atelier's 27-point inspection. These photographs show the exact piece that will be sent to you, not a catalogue image.</p>
+<p>Please look them over and approve them on your order page. We dispatch as soon as you do. If anything is not as you expected, reply to this email and Client Care will help.</p>
+${items}`;
+    return {
+      subject: `Photographs of your piece, order ${o.number}`,
+      html: layout({ preheader: "Your exact piece, photographed after inspection.", heading: "Your piece, inspected.", body, cta: { label: "Review and approve", url: o.url } }),
+      text: `Your piece for order ${o.number} has passed inspection. Review and approve the photographs of your exact piece:\n${o.url}\n\nClient Care: ${BRAND.careEmail}`,
+    };
+  },
+
   magicLink(o: { url: string }): Rendered {
     const body = `<p style="margin:0">Use the link below to sign in to your Luxe Echo account. It works once and expires in 20 minutes.</p><p style="color:#7A746B;font-size:13px">If you didn't ask for this, you can ignore this email.</p>`;
     return {

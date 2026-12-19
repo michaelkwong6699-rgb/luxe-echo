@@ -22,7 +22,7 @@ type Tx = Prisma.TransactionClient;
 
 const dec = (d: { toString(): string }) => fromMinor(toMinor(d.toString()));
 
-const orderUrl = (number: string, locale = "en") => `${BRAND.siteUrl}/${locale}/checkout/success?order=${number}&key=${signOrderAccess(number)}`;
+export const orderUrl = (number: string, locale = "en") => `${BRAND.siteUrl}/${locale}/checkout/success?order=${number}&key=${signOrderAccess(number)}`;
 
 async function releaseStock(tx: Tx, orderId: string, reason: string) {
   const items = await tx.orderItem.findMany({ where: { orderId, variantId: { not: null } } });
@@ -37,9 +37,9 @@ async function releaseStock(tx: Tx, orderId: string, reason: string) {
 export async function transitionOrder(
   orderId: string,
   to: OrderStatus,
-  opts: { actorId?: string | null; reason?: string; carrier?: string; tracking?: string } = {},
+  opts: { actorId?: string | null; reason?: string; carrier?: string; tracking?: string; ip?: string | null; tx?: Tx; skipShipment?: boolean } = {},
 ) {
-  const result = await db.$transaction(async (tx) => {
+  const run = async (tx: Tx) => {
     const order = await tx.order.findUniqueOrThrow({ where: { id: orderId } });
     if (!canTransition(order.status, to)) throw new OrderTransitionError(order.status, to);
     // Optimistic guard: only one concurrent caller wins the move.
@@ -55,7 +55,7 @@ export async function transitionOrder(
     });
     if (moved.count !== 1) throw new OrderTransitionError(order.status, to);
     if (to === "cancelled") await releaseStock(tx, orderId, "order_cancelled");
-    if (to === "shipped") {
+    if (to === "shipped" && !opts.skipShipment) {
       if (!opts.carrier || !opts.tracking) throw new Error("Carrier and tracking number are required to ship.");
       await tx.shipment.create({ data: { orderId, carrier: opts.carrier, tracking: opts.tracking, status: "in_transit", shippedAt: new Date() } });
     }
@@ -63,12 +63,14 @@ export async function transitionOrder(
     if (to === "paid" && order.customerId) {
       await tx.customer.update({ where: { id: order.customerId }, data: { orderCount: { increment: 1 }, lifetimeValue: { increment: order.grandTotal } } });
     }
-    await tx.auditLog.create({ data: { action: `order.${to}`, entity: "order", entityId: orderId, actorId: opts.actorId ?? null, diff: { from: order.status, to, reason: opts.reason } } });
+    await tx.auditLog.create({ data: { action: `order.${to}`, entity: "order", entityId: orderId, actorId: opts.actorId ?? null, ip: opts.ip ?? null, diff: { from: order.status, to, reason: opts.reason } } });
     return { ...order, status: to };
-  });
+  };
+  // Inside a caller's transaction when one is passed, so its other writes commit or roll back with the move.
+  const result = opts.tx ? await run(opts.tx) : await db.$transaction(run);
 
   const ship = result.shippingAddress as { firstName: string };
-  if (to === "shipped") {
+  if (to === "shipped" && !opts.skipShipment) {
     await queueEmail({ to: result.email, template: "orderShipped", dedupeKey: `order-shipped:${orderId}`, data: { number: result.number, carrier: opts.carrier!, tracking: opts.tracking!, url: orderUrl(result.number), name: ship.firstName } });
   }
   return result;
@@ -117,7 +119,8 @@ export async function applyPaymentEvent(provider: string, ev: WebhookResult) {
 
   if (ev.outcome === "paid") {
     if (payment.status === "captured") return { duplicate: true };
-    const amountOk = ev.amountMinor === undefined || ev.amountMinor === toMinor(payment.amount.toString());
+    // The session's amount must still be the order's total: staff may have changed the price since.
+    const amountOk = (ev.amountMinor === undefined || ev.amountMinor === toMinor(payment.amount.toString())) && toMinor(payment.amount.toString()) === toMinor(order.grandTotal.toString());
     const currencyOk = !ev.currency || ev.currency === payment.currency;
     await db.payment.update({ where: { id: payment.id }, data: { status: "captured" } });
     if (!amountOk || !currencyOk || order.status !== "awaiting_payment") {

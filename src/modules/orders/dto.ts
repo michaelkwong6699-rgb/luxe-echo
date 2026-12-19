@@ -10,6 +10,8 @@ export interface Addr { firstName: string; lastName: string; company?: string; l
 
 /** What a client may see of their order (no risk data, IPs or internal notes). */
 export function toOrderDTO(o: OrderRow) {
+  // Inspection photographs become visible once staff send them for approval.
+  const qcVisible = o.qcPhotoStatus === "sent" || o.qcPhotoStatus === "approved";
   return {
     number: o.number,
     status: o.status,
@@ -18,7 +20,9 @@ export function toOrderDTO(o: OrderRow) {
     createdAt: o.createdAt.toISOString(),
     email: o.email,
     currency: o.currency,
-    items: o.items.map((i) => ({ title: i.title, variantName: i.variantName, quantity: i.quantity, unitPrice: dec(i.unitPrice), lineTotal: dec(i.lineTotal), qcPhotos: i.qcPhotos })),
+    items: o.items.map((i) => ({ title: i.title, variantName: i.variantName, quantity: i.quantity, unitPrice: dec(i.unitPrice), lineTotal: dec(i.lineTotal), qcPhotos: qcVisible ? i.qcPhotos : [] })),
+    qcAwaitingApproval: o.status === "qc_sent" && !o.qcApprovedAt,
+    qcApproved: Boolean(o.qcApprovedAt),
     subtotal: dec(o.subtotal),
     discountTotal: dec(o.discountTotal),
     shippingTotal: dec(o.shippingTotal),

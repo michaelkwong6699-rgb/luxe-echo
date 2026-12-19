@@ -384,7 +384,14 @@
         "infini": "Infini",
         "test": "TODO_TRANSLATE"
       }
-    }
+    },
+    "qcTitle": "Ihr Stück, geprüft",
+    "qcBody": "Diese Fotos zeigen genau das Stück, das Sie erhalten, aufgenommen nach der 27-Punkte-Prüfung im Atelier. Wir versenden, sobald Sie sie freigeben.",
+    "qcApprove": "Freigeben und versenden lassen",
+    "qcApproved": "Vielen Dank. Sie haben die Fotos freigegeben, Ihr Stück wird nun für den Versand vorbereitet.",
+    "qcHelp": "Entspricht etwas nicht Ihren Erwartungen? Antworten Sie auf die E-Mail mit den Fotos, und der Client Care hilft Ihnen, bevor etwas versendet wird.",
+    "qcError": "Ihre Freigabe konnte nicht gespeichert werden. Bitte versuchen Sie es gleich noch einmal.",
+    "qcPhotoAlt": "Prüffoto {n} von {title}"
   },
   "account": {
     "title": "TODO_TRANSLATE",

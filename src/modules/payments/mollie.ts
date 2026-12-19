@@ -1,6 +1,6 @@
 import { fromMinor, toMinor } from "@/lib/currency";
 import { pspFetch } from "./http";
-import { PaymentRejectedError, WebhookVerificationError, type CheckoutRequest, type PaymentProvider, type WebhookResult } from "./types";
+import { PaymentRejectedError, WebhookVerificationError, type CheckoutRequest, type PaymentProvider, type RefundRequest, type WebhookResult } from "./types";
 
 /**
  * Mollie Payments API (hosted checkout: cards with 3-D Secure, iDEAL, Bancontact, SEPA and others
@@ -85,5 +85,14 @@ export const mollie: PaymentProvider = {
   async syncStatus(providerRef: string) {
     const r = outcomeFromPayment(await getPayment(providerRef));
     return { ...r, eventId: `sync:${r.eventId}` };
+  },
+
+  async refund(req: RefundRequest) {
+    const r = (await pspFetch(`${API}/payments/${encodeURIComponent(req.providerRef)}/refunds`, {
+      method: "POST",
+      headers: { ...auth(), "Content-Type": "application/json", "Idempotency-Key": req.key },
+      body: JSON.stringify({ amount: { currency: req.currency, value: fromMinor(req.amountMinor) } }),
+    })) as { id: string };
+    return { refundRef: r.id };
   },
 };

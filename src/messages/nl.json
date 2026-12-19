@@ -384,7 +384,14 @@
         "infini": "Infini",
         "test": "TODO_TRANSLATE"
       }
-    }
+    },
+    "qcTitle": "Uw stuk, gekeurd",
+    "qcBody": "Deze foto's tonen precies het stuk dat u ontvangt, gemaakt na de 27-puntenkeuring in het atelier. We verzenden zodra u ze goedkeurt.",
+    "qcApprove": "Goedkeuren en vrijgeven voor verzending",
+    "qcApproved": "Dank u. U heeft de foto's goedgekeurd en uw stuk wordt klaargemaakt voor verzending.",
+    "qcHelp": "Is iets niet zoals u verwachtte? Beantwoord de e-mail met de foto's en Client Care helpt u voordat er iets wordt verzonden.",
+    "qcError": "We konden uw goedkeuring niet opslaan. Probeer het zo meteen opnieuw.",
+    "qcPhotoAlt": "Keuringsfoto {n} van {title}"
   },
   "account": {
     "title": "TODO_TRANSLATE",

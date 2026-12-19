@@ -1,6 +1,6 @@
 import { pspFetch } from "./http";
 import { verifyTimestampedSignature } from "./signature";
-import { WebhookVerificationError, type CheckoutRequest, type PaymentProvider, type WebhookResult } from "./types";
+import { WebhookVerificationError, type CheckoutRequest, type PaymentProvider, type RefundRequest, type WebhookResult } from "./types";
 
 const API = "https://api.stripe.com/v1";
 const STRIPE_LOCALES = new Set(["en", "de", "fr", "es", "it", "nl"]);
@@ -94,5 +94,17 @@ export const stripe: PaymentProvider = {
       amountMinor: s.amount_total != null ? BigInt(s.amount_total) : undefined,
       currency: s.currency?.toUpperCase(),
     };
+  },
+
+  async refund(req: RefundRequest) {
+    const auth = { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}` };
+    const s = (await pspFetch(`${API}/checkout/sessions/${encodeURIComponent(req.providerRef)}`, { headers: auth })) as { payment_intent: string | null };
+    if (!s.payment_intent) throw new Error("This Checkout session has no payment to refund.");
+    const r = (await pspFetch(`${API}/refunds`, {
+      method: "POST",
+      headers: { ...auth, "Content-Type": "application/x-www-form-urlencoded", "Idempotency-Key": req.key },
+      body: form({ payment_intent: s.payment_intent, amount: req.amountMinor.toString() }),
+    })) as { id: string };
+    return { refundRef: r.id };
   },
 };

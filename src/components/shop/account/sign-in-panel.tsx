@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { useRouter } from "@/lib/i18n/navigation";
+import { getPathname } from "@/lib/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -22,7 +22,6 @@ function Row({ id, label, children, hint }: { id: string; label: string; hint?: 
 export function SignInPanel({ next }: { next: string }) {
   const t = useTranslations("account");
   const locale = useLocale();
-  const router = useRouter();
   const [mode, setMode] = useState<Mode>("link");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -46,8 +45,8 @@ export function SignInPanel({ next }: { next: string }) {
       return setError(fieldMsg ?? json?.error?.message ?? t("error"));
     }
     if (mode === "link") return setSentTo(fd.email ?? "");
-    router.push(next);
-    router.refresh();
+    // A full navigation: the client router may still hold the pre-sign-in redirect for this URL.
+    window.location.assign(getPathname({ href: next, locale }));
   }
 
   const tabs: [Mode, string][] = [["link", t("linkTab")], ["password", t("passwordTab")], ["register", t("registerTab")]];

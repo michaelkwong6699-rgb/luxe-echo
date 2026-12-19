@@ -45,6 +45,13 @@ export interface WebhookResult {
   failureCode?: string;
 }
 
+export interface RefundRequest {
+  providerRef: string;
+  amountMinor: bigint;
+  currency: string;
+  key: string;
+}
+
 export interface PaymentProvider {
   id: ProviderId;
   configured(): boolean;
@@ -58,6 +65,11 @@ export interface PaymentProvider {
   syncStatus?(providerRef: string): Promise<WebhookResult>;
   /** Methods the hosted page offers for this billing country; an empty list hides the provider there. */
   methods(country: string): PaymentMethod[];
+  /**
+   * Refunds part or all of a captured payment; `key` makes a retry harmless. A provider without it is
+   * refunded in its own dashboard and the refund is recorded in the admin by hand.
+   */
+  refund?(req: RefundRequest): Promise<{ refundRef: string }>;
   /** Whether the provider can charge in this currency (default: yes). */
   supportsCurrency?(currency: string): boolean;
 }

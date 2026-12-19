@@ -384,7 +384,14 @@
         "infini": "Infini",
         "test": "TODO_TRANSLATE"
       }
-    }
+    },
+    "qcTitle": "Su pieza, inspeccionada",
+    "qcBody": "Estas fotografías muestran la pieza exacta que recibirá, tomadas tras la inspección de 27 puntos del taller. Enviamos en cuanto las apruebe.",
+    "qcApprove": "Aprobar y autorizar el envío",
+    "qcApproved": "Gracias. Ha aprobado las fotografías y su pieza se está preparando para el envío.",
+    "qcHelp": "¿Algo no es como esperaba? Responda al correo con las fotografías y Atención al Cliente le ayudará antes de enviar nada.",
+    "qcError": "No hemos podido registrar su aprobación. Inténtelo de nuevo en un momento.",
+    "qcPhotoAlt": "Fotografía de inspección {n} de {title}"
   },
   "account": {
     "title": "TODO_TRANSLATE",

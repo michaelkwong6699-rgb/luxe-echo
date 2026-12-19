@@ -4,7 +4,7 @@ import { BRAND, formatOrderNumber } from "@/lib/brand";
 import { fromMinor, toMinor } from "@/lib/currency";
 import { logger } from "@/lib/logger";
 import { getRates } from "../catalog/service";
-import { createPaymentSession, providersFor } from "../payments/router";
+import { PROVIDERS, createPaymentSession, currentPaymentSettings, providersFor } from "../payments/router";
 import { PaymentMethodUnavailableError, PaymentRejectedError, TechnicalPaymentError } from "../payments/types";
 import type { ProviderId } from "./regions";
 import { buildQuote, type QuoteLineInput } from "./quote";
@@ -66,7 +66,7 @@ export async function placeOrder(cartToken: string | undefined, input: CheckoutI
   const { cart, discount, quote } = await quoteCart(cartToken, input.shipping.country, input.currency);
   const billing = input.billingSameAsShipping ? input.shipping : input.billing!;
   // Check the chosen payment option before holding any stock.
-  if (input.paymentProvider && !providersFor(billing.country, input.currency).some((p) => p.id === input.paymentProvider)) {
+  if (input.paymentProvider && !providersFor(billing.country, input.currency, PROVIDERS, (await currentPaymentSettings()).settings).some((p) => p.id === input.paymentProvider)) {
     throw new CheckoutError("method_unavailable", "This payment method isn't available for your billing country or currency. Please choose another.", 422);
   }
   const now = new Date();

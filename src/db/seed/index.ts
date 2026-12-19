@@ -3,7 +3,8 @@
  * development. `SEED_PROFILE=staging` seeds the catalogue only. Never seed `dev` into
  * staging or production (DECISIONS.md, M1 technical choices).
  *
- * Idempotent: products are upserted by slug and their children replaced.
+ * Idempotent. Products that already exist are left alone, because the admin (M4) now owns catalogue
+ * edits; `SEED_RESET=true` rewrites them from the seed data (local development only).
  */
 import { PrismaClient, Prisma } from "@prisma/client";
 import { placeholderUrl, pickGround } from "../../modules/cms/placeholder";
@@ -16,6 +17,9 @@ import {
   type SeedProduct,
 } from "./catalog";
 import { SAMPLE_REVIEWS } from "./reviews";
+import { hashPassword } from "../../modules/auth/crypto";
+import { DEV_STAFF_PASSWORD, DEV_STAFF_ROLES, devTotpSecret } from "./staff";
+import { isPublicSite } from "../../lib/release-guard";
 
 const db = new PrismaClient();
 const profile = (process.env.SEED_PROFILE ?? "dev") as "dev" | "staging";
@@ -56,7 +60,9 @@ async function seedCatalogue() {
   }
 
   const publishedBase = Date.UTC(2026, 10, 1);
+  const reset = process.env.SEED_RESET === "true";
   for (const [i, p] of SEED_PRODUCTS.entries()) {
+    if (!reset && (await db.product.findUnique({ where: { slug: p.slug }, select: { id: true } }))) continue;
     const product = await db.product.upsert({
       where: { slug: p.slug },
       create: {
@@ -229,12 +235,27 @@ async function seedDevSamples() {
   }
 }
 
+/** Dev-only staff accounts, one per role (see ./staff.ts). */
+async function seedDevStaff() {
+  const passwordHash = await hashPassword(DEV_STAFF_PASSWORD);
+  for (const role of DEV_STAFF_ROLES) {
+    const email = `${role}@luxeecho.test`;
+    const data = { name: `${role[0]!.toUpperCase()}${role.slice(1)} (dev)`, role, passwordHash, twoFactorSecret: devTotpSecret(role), twoFactorEnabledAt: new Date(), twoFactorLastStep: null, active: true };
+    await db.staffUser.upsert({ where: { email }, create: { email, ...data }, update: data });
+  }
+}
+
 async function main() {
   const t0 = Date.now();
+  // Sample clients and the dev staff accounts (known password) must never reach a public site.
+  if (profile === "dev" && isPublicSite(process.env.SITE_URL)) throw new Error("SEED_PROFILE=dev on a public site. Use SEED_PROFILE=staging.");
   await seedCatalogue();
   await seedSettings();
   await seedCurrencyRates();
-  if (profile === "dev") await seedDevSamples();
+  if (profile === "dev") {
+    await seedDevSamples();
+    await seedDevStaff();
+  }
   const [products, variants, media] = await Promise.all([db.product.count(), db.variant.count(), db.mediaAsset.count()]);
   console.log(JSON.stringify({ msg: "seed complete", profile, products, variants, media, ms: Date.now() - t0 }));
 }

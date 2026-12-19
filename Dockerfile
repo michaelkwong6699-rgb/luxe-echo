@@ -18,6 +18,8 @@ RUN npx prisma generate && npm run build
 FROM base AS runtime
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
 COPY --from=build --chown=node:node /app ./
+# Uploaded media when no object storage (R2) is configured; mount a volume here (docker-compose.yml).
+RUN mkdir -p /app/.data/media && chown -R node:node /app/.data
 USER node
 EXPOSE 3000
 CMD ["npx", "next", "start"]

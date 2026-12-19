@@ -37,3 +37,18 @@ export const CACHE_KEYS = {
   product: (slug: string) => `catalog:product:${slug}`,
   rates: "fx:rates:USD",
 };
+
+/** Drops every cached catalogue entry (product pages, collections, search scopes) after an admin edit. */
+export async function invalidateCatalog() {
+  try {
+    const redis = getRedis();
+    let cursor = "0";
+    do {
+      const [next, keys] = await redis.scan(cursor, "MATCH", "catalog:*", "COUNT", 500);
+      cursor = next;
+      if (keys.length) await redis.del(...keys);
+    } while (cursor !== "0");
+  } catch (err) {
+    logger.warn("cache.invalidate_failed", { keys: "catalog:*", err: String(err) });
+  }
+}

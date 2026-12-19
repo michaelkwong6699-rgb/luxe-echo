@@ -1,6 +1,7 @@
 import { logger } from "@/lib/logger";
 import type { ProviderId } from "../checkout/regions";
-import { loadPaymentSettings, providerOrder, type PaymentSettings } from "./config";
+import { readSetting, SETTING_KEYS } from "../settings/service";
+import { loadPaymentSettings, paymentSettingsSchema, providerOrder, type PaymentSettings } from "./config";
 import { stripe } from "./stripe";
 import { paypal } from "./paypal";
 import { mollie } from "./mollie";
@@ -22,8 +23,8 @@ export function getProvider(id: string): PaymentProvider | undefined {
 }
 
 let reported = "";
-/** Current settings; configuration problems are logged once (and fail `npm run preflight`). */
-export function paymentSettings(): PaymentSettings {
+/** Settings from the environment; configuration problems are logged once (and fail `npm run preflight`). */
+export function envPaymentSettings(): PaymentSettings {
   const { settings, problems } = loadPaymentSettings();
   const key = problems.join("|");
   if (key && key !== reported) logger.error("payments.config_invalid", { problems });
@@ -31,11 +32,17 @@ export function paymentSettings(): PaymentSettings {
   return settings;
 }
 
+/** The settings checkout uses: those saved in the admin, else the environment's. */
+export async function currentPaymentSettings(): Promise<{ settings: PaymentSettings; source: "admin" | "environment" }> {
+  const saved = await readSetting(SETTING_KEYS.payments, paymentSettingsSchema);
+  return saved ? { settings: saved, source: "admin" } : { settings: envPaymentSettings(), source: "environment" };
+}
+
 /**
  * Providers offered for a billing country and currency, in the region's configured order. The local
  * test provider is used only when no real provider is available.
  */
-export function providersFor(country: string, currency = "USD", registry = PROVIDERS, settings = paymentSettings()): PaymentProvider[] {
+export function providersFor(country: string, currency: string, registry: typeof PROVIDERS, settings: PaymentSettings): PaymentProvider[] {
   const usable = (p: PaymentProvider | undefined): p is PaymentProvider =>
     !!p && p.configured() && (p.supportsCurrency?.(currency) ?? true) && p.methods(country).length > 0;
   const real = providerOrder(country, settings).map((id) => registry[id]).filter(usable);
@@ -44,7 +51,7 @@ export function providersFor(country: string, currency = "USD", registry = PROVI
 }
 
 /** What checkout shows: each available provider with the methods its hosted page offers there. */
-export function paymentOptions(country: string, currency: string, registry = PROVIDERS, settings = paymentSettings()): PaymentOption[] {
+export function paymentOptions(country: string, currency: string, registry: typeof PROVIDERS, settings: PaymentSettings): PaymentOption[] {
   return providersFor(country, currency, registry, settings).map((p) => ({ provider: p.id, methods: p.methods(country) }));
 }
 
@@ -61,7 +68,7 @@ export async function createPaymentSession(
   registry = PROVIDERS,
   settings?: PaymentSettings,
 ): Promise<PaymentSession> {
-  const available = providersFor(req.country, req.currency, registry, settings ?? paymentSettings());
+  const available = providersFor(req.country, req.currency, registry, settings ?? (await currentPaymentSettings()).settings);
   if (opts.provider) {
     const chosen = available.find((p) => p.id === opts.provider);
     if (!chosen) throw new PaymentMethodUnavailableError(`${opts.provider} is not available for ${req.country}/${req.currency}`);

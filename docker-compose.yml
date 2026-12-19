@@ -87,6 +87,8 @@ services:
   web:
     <<: *app
     ports: ["3000:3000"]
+    # Uploaded product and QC photographs when R2 is not configured.
+    volumes: [mediadata:/app/.data/media]
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
@@ -105,3 +107,4 @@ services:
 volumes:
   pgdata:
   meilidata:
+  mediadata:

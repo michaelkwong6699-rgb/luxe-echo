@@ -47,4 +47,9 @@ export const testProvider: PaymentProvider = {
       failureCode: e.outcome === "failed" ? "card_declined" : undefined,
     };
   },
+
+  async refund() {
+    if (!testModeEnabled()) throw new Error("Test payments are off.");
+    return { refundRef: `test_re_${randomBytes(8).toString("hex")}` };
+  },
 };

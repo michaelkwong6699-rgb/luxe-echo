@@ -22,16 +22,21 @@ PayPal: set `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET` and `PAYPAL_WEBHOOK_ID` (
 
 Infini Business: set `INFINI_KEY_ID`, `INFINI_PRIVATE_KEY` (the Ed25519 key whose public half is uploaded in Infini's Developer page) and `INFINI_WEBHOOK_SECRET`, with `INFINI_ENV=sandbox`. Point the Infini webhook at `/api/v1/webhooks/infini` and subscribe to `order.completed`, `order.expired`, `order.processing` and `order.late_payment`. In the Infini dashboard enable only stablecoins as crypto tokens. US clients see stablecoin payment only; elsewhere Infini also offers card, Apple Pay and Google Pay.
 
-Checkout lists every available provider for the billing country in the configured order, first one preselected. Switch providers on or off and reorder regions with `PAYMENTS_<PROVIDER>_ENABLED` and `PAYMENTS_ORDER_<REGION>` (see `.env.example`). Before a staging or production release run `npm run preflight` (add `-- --live` for production) with that environment's variables: it fails if `PAYMENTS_TEST_MODE` is on, if a payment setting is invalid, or if any delivery country has no way to pay.
+Checkout lists every available provider for the billing country in the configured order, first one preselected. The owner switches providers on or off and reorders regions in the admin (Settings → Payments); until something is saved there, `PAYMENTS_<PROVIDER>_ENABLED` and `PAYMENTS_ORDER_<REGION>` apply (see `.env.example`). Before a staging or production release run `npm run preflight` (add `-- --live` for production) with that environment's variables: it fails if `PAYMENTS_TEST_MODE` is on, if a payment setting is invalid, or if any delivery country has no way to pay.
 
-### Moving an order along (until the M4 admin)
+### Admin
+
+Open <http://localhost:3000/admin>. Every staff account signs in with a password and an authenticator app (TOTP, required), is signed out after 15 minutes idle, and sees only what its role allows. The local `dev` seed creates one account per role, `owner@luxeecho.test`, `manager@…`, `ops@…`, `support@…`, `warehouse@…` and `content@…`, all with the password `atelier-admin-dev`. Their authenticator is preset: `npm run staff:dev-code -- owner` prints the current code and the secret to add to an app. These accounts exist only in the dev seed (the seed refuses the `dev` profile on a public site) and `npm run preflight` fails if any is active.
+
+On staging and production create the first owner from the server, then sign in and enrol the authenticator:
 
 ```bash
-npx tsx scripts/order-advance.ts LE-2612-0001 qc_sent
-npx tsx scripts/order-advance.ts LE-2612-0001 packed
-npx tsx scripts/order-advance.ts LE-2612-0001 shipped --carrier DHL --tracking 1234567890
-npx tsx scripts/order-advance.ts LE-2612-0001 clear-review   # after a manual risk review
+npm run staff:create -- owner@yourdomain.com owner "Your Name"   # prints a temporary password once
 ```
+
+What is where: **Orders** (queues for review, QC, to ship; timeline; QC photographs per piece and the client's approval; split shipments; refunds through Stripe, PayPal and Mollie, recorded by hand for Infini; price changes before payment), **Products** (details, provenance, 27-point QC checklist, size × colour matrix, images, CSV), **Clients** (search, tags, notes, CSV), **Settings** (payments, admin IP allowlist) and **Staff**. Every change is written to the audit log.
+
+`scripts/order-advance.ts` still moves an order from the command line (for scripts and emergencies).
 
 ## Develop locally
 
@@ -63,7 +68,7 @@ See DESIGN.md §3. Highlights: `src/app/(shop)/[locale]` storefront, `src/app/(a
 |---|---|---|
 | M1 | Scaffold, tokens, UI primitives, layout, i18n, full migration, 40-product seed | ✅ accepted |
 | M2 | Listing, product page, search, bag | ✅ accepted |
-| M3 | Checkout, payments, orders, email, account | ✅ awaiting acceptance (Stripe sandbox run pending) |
-| M4 | Admin: products, orders, customers, QC photography | — |
+| M3 | Checkout, payments, orders, email, account | ✅ accepted (PSP sandbox runs pending) |
+| M4 | Admin: products, orders, customers, QC photography, settings, staff | awaiting acceptance |
 | M5 | CRM, appointments, automation | — |
 | M6 | Performance, SEO, security, accessibility, backups, docs | — |
