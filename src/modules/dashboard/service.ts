@@ -38,6 +38,11 @@ export async function dashboardStats(days = 30, now = new Date()) {
   };
   const gmv = paid.reduce((n, o) => n + usd(o.grandTotal, o.currency), 0n);
   const refunded = refundedRows.reduce((n, p) => n + usd(p.refundedAmount, p.currency), 0n);
+  const [openTickets, overdueTickets, appointmentsToConfirm] = await Promise.all([
+    db.ticket.count({ where: { status: "open" } }),
+    db.ticket.count({ where: { status: "open", slaDueAt: { lt: now } } }),
+    db.appointment.count({ where: { status: "requested", startsAt: { gte: now } } }),
+  ]);
   const lowStockCount = await db.variant.count({ where: { product: { status: "active" }, stock: { lte: db.variant.fields.lowStockThreshold } } });
 
   return {
@@ -51,6 +56,9 @@ export async function dashboardStats(days = 30, now = new Date()) {
     qcAwaitingClient,
     review,
     appointments,
+    appointmentsToConfirm,
+    openTickets,
+    overdueTickets,
     lowStockCount,
     lowStock,
   };

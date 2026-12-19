@@ -27,7 +27,8 @@ export async function confirmNewsletter(token: string, ip?: string) {
     await db.$transaction([
       db.authToken.update({ where: { id: row.id }, data: { usedAt: new Date() } }),
       db.consent.create({ data: { email: row.email, type: "newsletter", granted: true, ip } }),
-      db.customer.updateMany({ where: { email: row.email }, data: { acceptsMarketing: true } }),
+      // Confirmed subscribers become clients in the CRM (no account, no password), so campaigns can reach them.
+      db.customer.upsert({ where: { email: row.email }, create: { email: row.email, acceptsMarketing: true, locale: (row.data as { locale?: string } | null)?.locale ?? "en", source: "newsletter" }, update: { acceptsMarketing: true } }),
       db.auditLog.create({ data: { action: "newsletter.confirmed", entity: "consent", entityId: row.email, ip } }),
     ]);
   }

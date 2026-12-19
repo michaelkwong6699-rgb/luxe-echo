@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { BRAND } from "@/lib/brand";
 import { queueEmail } from "../email/service";
 import { hashPassword, newToken, sha256, verifyPassword } from "./crypto";
+import { emitTrigger } from "../crm/automations";
 
 export class AuthError extends Error {
   constructor(public code: "email_taken" | "invalid_credentials" | "invalid_token", message: string, public status = 401) {
@@ -16,15 +17,16 @@ async function claimGuestOrders(customerId: string, email: string) {
   await db.order.updateMany({ where: { email, customerId: null }, data: { customerId } });
 }
 
-export async function register(input: { email: string; password: string; firstName: string; lastName: string; acceptsMarketing: boolean }, ip?: string) {
+export async function register(input: { email: string; password: string; firstName: string; lastName: string; acceptsMarketing: boolean }, ip?: string, source?: string | null) {
   const existing = await db.customer.findUnique({ where: { email: input.email } });
   if (existing?.passwordHash) throw new AuthError("email_taken", "An account already exists for this email. Sign in instead.", 409);
   const passwordHash = await hashPassword(input.password);
   const customer = existing
     ? await db.customer.update({ where: { id: existing.id }, data: { passwordHash, firstName: input.firstName, lastName: input.lastName, deletedAt: null } })
-    : await db.customer.create({ data: { email: input.email, passwordHash, firstName: input.firstName, lastName: input.lastName } });
+    : await db.customer.create({ data: { email: input.email, passwordHash, firstName: input.firstName, lastName: input.lastName, source: source ?? null } });
   if (input.acceptsMarketing) await db.consent.create({ data: { customerId: customer.id, email: input.email, type: "newsletter.pending", granted: false, ip } });
   await db.auditLog.create({ data: { action: "customer.registered", entity: "customer", entityId: customer.id, ip } });
+  await emitTrigger("customer.registered", { subjectKey: `customer:${customer.id}`, email: customer.email, customerId: customer.id });
   return customer;
 }
 

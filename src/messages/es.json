@@ -451,5 +451,107 @@
     "deleteConfirm": "TODO_TRANSLATE",
     "deleteButton": "TODO_TRANSLATE",
     "error": "TODO_TRANSLATE"
+  },
+  "care": {
+    "title": "Atención al cliente",
+    "metaDescription": "Escriba a Atención al cliente de Luxe Echo o reserve una cita privada con un asesor.",
+    "intro": "Nuestros asesores responden en un día laborable, de lunes a sábado. Para tallas, cuidado, piezas por encargo o un pedido en camino, escríbanos o reserve una cita privada.",
+    "writeTitle": "Escríbanos",
+    "bookTitle": "Una cita privada",
+    "bookBody": "Treinta minutos por vídeo o teléfono con un asesor, para elegir una pieza, comprobar una talla o hablar de un encargo a medida.",
+    "bookCta": "Elegir un horario",
+    "emailTitle": "Por correo electrónico",
+    "aftercareTitle": "Cuidado",
+    "aftercareBody": "La piel y los tejidos nobles agradecen un poco de atención. Guarde cada pieza en su funda, lejos del sol directo, deje descansar la piel entre usos y tráiganos las manchas en lugar de tratarlas en casa. Nuestro taller limpia, nutre y repara cada pieza que hacemos.",
+    "aftercareCta": "Concertar una revisión o reparación",
+    "form": {
+      "name": "Nombre",
+      "email": "Correo electrónico",
+      "subject": "Asunto",
+      "message": "Mensaje",
+      "order": "Número de pedido",
+      "orderHint": "Opcional, por ejemplo LE-2026-0001",
+      "submit": "Enviar mensaje",
+      "sending": "Enviando…",
+      "sent": "Gracias. Su mensaje ha llegado a Atención al cliente con la referencia {ref}; le hemos enviado una copia por correo.",
+      "error": "No hemos podido enviar su mensaje. Revise los campos e inténtelo de nuevo.",
+      "rateLimited": "Ha enviado varios mensajes en poco tiempo. Inténtelo de nuevo un poco más tarde."
+    },
+    "appointment": {
+      "title": "Reservar una cita",
+      "intro": "Elija un tema y un horario que le convenga. Un asesor lo confirma por correo y le envía una invitación de calendario.",
+      "topic": "Tema",
+      "topics": {
+        "choosing": "Elegir una pieza",
+        "fit": "Ajuste y tallas",
+        "made_to_order": "Por encargo",
+        "aftercare": "Cuidado y reparaciones"
+      },
+      "chooseTime": "Elegir un horario",
+      "timesIn": "Horarios en su zona horaria ({zone}).",
+      "noSlots": "No hay horarios libres en estos días.",
+      "earlier": "Antes",
+      "later": "Después",
+      "details": "Sus datos",
+      "name": "Nombre",
+      "email": "Correo electrónico",
+      "phone": "Teléfono (opcional)",
+      "notes": "¿Desea que preparemos algo? (opcional)",
+      "submit": "Solicitar cita",
+      "sending": "Enviando…",
+      "requested": "Gracias. Hemos recibido su solicitud para el {when}. Un asesor la confirmará en breve por correo, con una invitación de calendario.",
+      "taken": "Este horario acaba de ocuparse. Elija otro, por favor.",
+      "error": "No hemos podido reservar este horario. Revise los campos e inténtelo de nuevo."
+    },
+    "manage": {
+      "title": "Su cita",
+      "status": {
+        "requested": "Pendiente de confirmación",
+        "confirmed": "Confirmada",
+        "cancelled": "Cancelada",
+        "completed": "Realizada",
+        "no_show": "No asistida"
+      },
+      "when": "Cuándo",
+      "topic": "Tema",
+      "join": "Unirse a la videollamada",
+      "calendar": "Añadir al calendario",
+      "move": "Elegir otro horario",
+      "moveSubmit": "Cambiar la cita",
+      "cancel": "Cancelar la cita",
+      "cancelConfirm": "¿Cancelar esta cita?",
+      "cancelled": "Su cita está cancelada. Esperamos verle en otra ocasión.",
+      "moved": "Su cita se ha cambiado al {when}.",
+      "locked": "Esta cita ya no puede modificarse en línea. Escriba a Atención al cliente, por favor.",
+      "invalid": "Este enlace no es válido.",
+      "bookAgain": "Reservar una nueva cita",
+      "error": "Algo ha fallado. Inténtelo de nuevo."
+    },
+    "messages": {
+      "title": "Su conversación",
+      "you": "Usted",
+      "us": "Atención al cliente",
+      "reply": "Su respuesta",
+      "send": "Enviar respuesta",
+      "sending": "Enviando…",
+      "sent": "Su respuesta se ha añadido. Le contestaremos por correo.",
+      "closed": "Esta conversación está cerrada. Inicie una nueva desde la página de Atención al cliente.",
+      "invalid": "Este enlace no es válido.",
+      "status": {
+        "open": "En Atención al cliente",
+        "pending": "Pendiente de su respuesta",
+        "resolved": "Resuelta",
+        "closed": "Cerrada"
+      },
+      "error": "No hemos podido enviar su respuesta. Inténtelo de nuevo."
+    },
+    "unsubscribe": {
+      "title": "Darse de baja",
+      "body": "¿Dejar de recibir novedades e invitaciones de Luxe Echo en esta dirección? Los correos sobre sus pedidos y citas seguirán llegando.",
+      "confirm": "Darse de baja",
+      "done": "Se ha dado de baja. Los mensajes ya enviados pueden llegar durante un breve tiempo.",
+      "invalid": "Este enlace no es válido. Puede cambiar sus preferencias en su cuenta.",
+      "error": "Algo ha fallado. Inténtelo de nuevo."
+    }
   }
 }

@@ -451,5 +451,107 @@
     "deleteConfirm": "TODO_TRANSLATE",
     "deleteButton": "TODO_TRANSLATE",
     "error": "TODO_TRANSLATE"
+  },
+  "care": {
+    "title": "Kundenservice",
+    "metaDescription": "Schreiben Sie dem Luxe Echo Kundenservice oder buchen Sie einen persönlichen Termin mit einer Beraterin oder einem Berater.",
+    "intro": "Unsere Berater antworten innerhalb eines Werktags, Montag bis Samstag. Für Größen, Pflege, Maßanfertigungen oder eine Bestellung auf dem Weg schreiben Sie uns oder buchen Sie einen persönlichen Termin.",
+    "writeTitle": "Schreiben Sie uns",
+    "bookTitle": "Ein persönlicher Termin",
+    "bookBody": "Dreißig Minuten per Video oder Telefon mit einer Beraterin oder einem Berater, um ein Stück auszuwählen, die Passform zu prüfen oder eine Maßanfertigung zu besprechen.",
+    "bookCta": "Termin wählen",
+    "emailTitle": "Per E-Mail",
+    "aftercareTitle": "Pflege",
+    "aftercareBody": "Leder und feine Textilien danken für ein wenig Aufmerksamkeit. Bewahren Sie jedes Stück in seinem Staubbeutel ohne direktes Sonnenlicht auf, lassen Sie Leder zwischen dem Tragen ruhen und bringen Sie Flecken zu uns, statt sie selbst zu behandeln. Unser Atelier reinigt, pflegt und repariert jedes Stück, das wir fertigen.",
+    "aftercareCta": "Prüfung oder Reparatur vereinbaren",
+    "form": {
+      "name": "Name",
+      "email": "E-Mail",
+      "subject": "Betreff",
+      "message": "Nachricht",
+      "order": "Bestellnummer",
+      "orderHint": "Optional, zum Beispiel LE-2026-0001",
+      "submit": "Nachricht senden",
+      "sending": "Wird gesendet…",
+      "sent": "Vielen Dank. Ihre Nachricht ist unter der Referenz {ref} beim Kundenservice eingegangen; eine Kopie ist auf dem Weg in Ihr Postfach.",
+      "error": "Ihre Nachricht konnte nicht gesendet werden. Bitte prüfen Sie die Felder und versuchen Sie es erneut.",
+      "rateLimited": "Sie haben in kurzer Zeit mehrere Nachrichten gesendet. Bitte versuchen Sie es etwas später erneut."
+    },
+    "appointment": {
+      "title": "Termin buchen",
+      "intro": "Wählen Sie ein Thema und eine passende Zeit. Eine Beraterin oder ein Berater bestätigt per E-Mail und sendet eine Kalendereinladung.",
+      "topic": "Thema",
+      "topics": {
+        "choosing": "Ein Stück auswählen",
+        "fit": "Passform und Größen",
+        "made_to_order": "Maßanfertigung",
+        "aftercare": "Pflege und Reparaturen"
+      },
+      "chooseTime": "Zeit wählen",
+      "timesIn": "Zeiten in Ihrer Zeitzone ({zone}).",
+      "noSlots": "An diesen Tagen sind keine Zeiten frei.",
+      "earlier": "Früher",
+      "later": "Später",
+      "details": "Ihre Angaben",
+      "name": "Name",
+      "email": "E-Mail",
+      "phone": "Telefon (optional)",
+      "notes": "Sollen wir etwas vorbereiten? (optional)",
+      "submit": "Termin anfragen",
+      "sending": "Wird gesendet…",
+      "requested": "Vielen Dank. Ihre Anfrage für {when} ist eingegangen. Eine Beraterin oder ein Berater bestätigt sie in Kürze per E-Mail mit einer Kalendereinladung.",
+      "taken": "Diese Zeit wurde soeben vergeben. Bitte wählen Sie eine andere.",
+      "error": "Diese Zeit konnte nicht gebucht werden. Bitte prüfen Sie die Felder und versuchen Sie es erneut."
+    },
+    "manage": {
+      "title": "Ihr Termin",
+      "status": {
+        "requested": "Wartet auf Bestätigung",
+        "confirmed": "Bestätigt",
+        "cancelled": "Storniert",
+        "completed": "Abgeschlossen",
+        "no_show": "Verpasst"
+      },
+      "when": "Wann",
+      "topic": "Thema",
+      "join": "Am Videoanruf teilnehmen",
+      "calendar": "Zum Kalender hinzufügen",
+      "move": "Andere Zeit wählen",
+      "moveSubmit": "Termin verschieben",
+      "cancel": "Termin stornieren",
+      "cancelConfirm": "Diesen Termin stornieren?",
+      "cancelled": "Ihr Termin ist storniert. Wir freuen uns, Sie ein anderes Mal zu sehen.",
+      "moved": "Ihr Termin wurde auf {when} verschoben.",
+      "locked": "Dieser Termin kann online nicht mehr geändert werden. Bitte schreiben Sie dem Kundenservice.",
+      "invalid": "Dieser Link ist ungültig.",
+      "bookAgain": "Neuen Termin buchen",
+      "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+    },
+    "messages": {
+      "title": "Ihre Unterhaltung",
+      "you": "Sie",
+      "us": "Kundenservice",
+      "reply": "Ihre Antwort",
+      "send": "Antwort senden",
+      "sending": "Wird gesendet…",
+      "sent": "Ihre Antwort wurde hinzugefügt. Wir antworten per E-Mail.",
+      "closed": "Diese Unterhaltung ist geschlossen. Bitte beginnen Sie eine neue über die Kundenservice-Seite.",
+      "invalid": "Dieser Link ist ungültig.",
+      "status": {
+        "open": "Beim Kundenservice",
+        "pending": "Wartet auf Ihre Antwort",
+        "resolved": "Gelöst",
+        "closed": "Geschlossen"
+      },
+      "error": "Ihre Antwort konnte nicht gesendet werden. Bitte versuchen Sie es erneut."
+    },
+    "unsubscribe": {
+      "title": "Abmelden",
+      "body": "Möchten Sie unter dieser Adresse keine Neuigkeiten und Einladungen von Luxe Echo mehr erhalten? E-Mails zu Ihren Bestellungen und Terminen erhalten Sie weiterhin.",
+      "confirm": "Abmelden",
+      "done": "Sie sind abgemeldet. Bereits versendete Nachrichten können noch kurze Zeit eintreffen.",
+      "invalid": "Dieser Link ist ungültig. Sie können Ihre Einstellungen in Ihrem Konto ändern.",
+      "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+    }
   }
 }

@@ -1,6 +1,6 @@
 /**
  * Background worker (DESIGN.md §2, §7.4): same image as web, different command.
- * Handles transactional email (M3), unpaid-order expiry (M3) and search reindexing; CRM jobs arrive in M5.
+ * Handles transactional and campaign email, unpaid-order expiry, search reindexing and the CRM jobs (M5).
  */
 import { Worker, type Job } from "bullmq";
 import { getRedis } from "./lib/redis";
@@ -11,11 +11,52 @@ import { sendEmail, type EmailJob } from "./modules/email/service";
 import { expireUnpaidOrders } from "./modules/orders/service";
 import { getQueue } from "./lib/queue";
 import { assertSafeRuntime } from "./lib/release-guard";
+import { dispatchDueCampaigns, markRecipientFailed, sendCampaignEmail } from "./modules/crm/campaigns";
+import { abandonedBags, aftercareReminders, reviewRequests } from "./modules/crm/lifecycle";
+import { recalcRfm } from "./modules/crm/rfm";
+import { recalcDynamicSegments } from "./modules/crm/segments";
+import { escalateOverdueTickets } from "./modules/crm/tickets";
+import { sendAppointmentReminders } from "./modules/crm/appointments";
+import { executeRun, runDueAutomations } from "./modules/crm/automations";
 
 assertSafeRuntime();
 
+/** Maintenance jobs by name; each returns a count worth logging (0 is silent). */
+const MAINTENANCE: Record<string, (job: Job) => Promise<number | string>> = {
+  "expire-unpaid-orders": () => expireUnpaidOrders(),
+  "campaign-dispatch": () => dispatchDueCampaigns(),
+  "abandoned-bag": () => abandonedBags(),
+  "appointment-reminders": () => sendAppointmentReminders(),
+  "ticket-escalation": () => escalateOverdueTickets(),
+  "automation-sweep": () => runDueAutomations(),
+  "automation-run": (job) => executeRun((job.data as { runId: string }).runId),
+  async "crm-daily"() {
+    const changed = await recalcRfm();
+    const segments = await recalcDynamicSegments();
+    const reviews = await reviewRequests();
+    const aftercare = await aftercareReminders();
+    return `rfm ${changed}, segments ${segments}, review requests ${reviews}, aftercare ${aftercare}`;
+  },
+};
+
+/** Recurring jobs (DESIGN.md §7.4). upsertJobScheduler is idempotent, so restarts do not duplicate them. */
+const SCHEDULES: [string, { every: number } | { pattern: string; tz: string }][] = [
+  ["expire-unpaid-orders", { every: 5 * 60_000 }],
+  ["campaign-dispatch", { every: 60_000 }],
+  ["abandoned-bag", { every: 15 * 60_000 }],
+  ["appointment-reminders", { every: 15 * 60_000 }],
+  ["ticket-escalation", { every: 5 * 60_000 }],
+  ["automation-sweep", { every: 5 * 60_000 }],
+  ["crm-daily", { pattern: "0 3 * * *", tz: "UTC" }],
+];
+
 const handlers: Record<string, (job: Job) => Promise<void>> = {
   async [QUEUES.notify](job) {
+    if (job.name === "campaign-email") {
+      const r = await sendCampaignEmail((job.data as { recipientId: string }).recipientId);
+      logger.info("notify.campaign.done", { jobId: job.id, result: r });
+      return;
+    }
     const r = await sendEmail(job.data as EmailJob);
     logger.info("notify.email.done", { jobId: job.id, template: (job.data as EmailJob).template, skipped: r.skipped });
   },
@@ -24,12 +65,10 @@ const handlers: Record<string, (job: Job) => Promise<void>> = {
     logger.info("search.job.done", { jobId: job.id, count });
   },
   async [QUEUES.maintenance](job) {
-    if (job.name === "expire-unpaid-orders") {
-      const cancelled = await expireUnpaidOrders();
-      if (cancelled) logger.info("orders.expired", { cancelled });
-      return;
-    }
-    logger.info("maintenance.job.skipped", { jobId: job.id, name: job.name, reason: "handlers arrive in M5" });
+    const task = MAINTENANCE[job.name];
+    if (!task) return logger.warn("maintenance.job.unknown", { jobId: job.id, name: job.name });
+    const result = await task(job);
+    if (result) logger.info("maintenance.job.done", { name: job.name, result });
   },
 };
 
@@ -39,8 +78,11 @@ async function main() {
   const workers = Object.entries(handlers).map(
     ([name, fn]) => new Worker(name, fn, { connection, concurrency: 4 }),
   );
-  // Release stock held by unpaid orders whose 45-minute reservation has lapsed.
-  await getQueue(QUEUES.maintenance).upsertJobScheduler("expire-unpaid-orders", { every: 5 * 60_000 }, { name: "expire-unpaid-orders" });
+  // A campaign email that has used all its attempts is recorded as failed on its recipient row.
+  workers.find((w) => w.name === QUEUES.notify)?.on("failed", (job) => {
+    if (job?.name === "campaign-email" && job.attemptsMade >= (job.opts.attempts ?? 1)) void markRecipientFailed((job.data as { recipientId: string }).recipientId);
+  });
+  for (const [name, repeat] of SCHEDULES) await getQueue(QUEUES.maintenance).upsertJobScheduler(name, repeat, { name });
   logger.info("worker.started", { queues: Object.keys(handlers) });
 
   const shutdown = async (signal: string) => {

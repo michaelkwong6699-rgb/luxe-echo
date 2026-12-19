@@ -34,11 +34,12 @@ export default async function Dashboard() {
           <Tile label="Refund rate" value={pct(s.refundRate)} hint="Refunded share of GMV" testId="kpi-refunds" />
         </section>
       )}
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Work queues">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Work queues">
         {(can(staff.role, "qc") || sales) && <Tile label="QC photographs to take" value={String(s.qcPending)} href="/admin/orders?filter=qc" hint={`${s.qcAwaitingClient} waiting for client approval`} testId="kpi-qc" />}
         {sales && <Tile label="Orders held for review" value={String(s.review)} href="/admin/orders?filter=review" testId="kpi-review" />}
         {can(staff.role, "products") && <Tile label="Low stock variants" value={String(s.lowStockCount)} href="/admin/products?status=active" testId="kpi-lowstock" />}
-        {can(staff.role, "appointments") && <Tile label="Appointments today" value={String(s.appointments)} testId="kpi-appointments" />}
+        {can(staff.role, "tickets") && <Tile label="Open tickets" value={String(s.openTickets)} href={s.overdueTickets ? "/admin/tickets?filter=overdue" : "/admin/tickets"} hint={s.overdueTickets ? `${s.overdueTickets} past their response target` : "All within their response target"} testId="kpi-tickets" />}
+        {can(staff.role, "appointments") && <Tile label="Appointments today" value={String(s.appointments)} href="/admin/appointments?filter=today" hint={`${s.appointmentsToConfirm} waiting for confirmation`} testId="kpi-appointments" />}
       </section>
       {can(staff.role, "products") && s.lowStock.length > 0 && (
         <Panel title="Low stock">

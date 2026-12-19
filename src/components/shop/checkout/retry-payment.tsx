@@ -33,7 +33,7 @@ export function RetryPayment({ order, accessKey, country, currency, lastProvider
       <PaymentOptions options={payment.options} loaded={payment.loaded} hasCountry value={provider} onChange={setProvider} />
       <div className="mt-10 flex flex-wrap items-center gap-6">
         <Button size="lg" onClick={retry} disabled={busy || !payment.loaded || !payment.options.length} data-testid="retry-payment">{t("retry")}</Button>
-        <Link href="/pages/client-care" className="label-caps link-hair">{t("contactCare")}</Link>
+        <Link href="/client-care" className="label-caps link-hair">{t("contactCare")}</Link>
         {error && <p role="alert" className="w-full text-[13px] text-danger">{error}</p>}
       </div>
     </div>

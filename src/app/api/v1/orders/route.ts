@@ -5,6 +5,7 @@ import { readCartToken } from "@/modules/ordering/cookies";
 import { checkoutSchema } from "@/modules/checkout/schema";
 import { CheckoutError, placeOrder } from "@/modules/checkout/service";
 import { customerFromRequest } from "@/modules/auth/session";
+import { readSource } from "@/lib/http/source";
 
 /** Places an order and returns the hosted payment page. Requires an `Idempotency-Key` header (DESIGN.md §7.1). */
 export async function POST(req: NextRequest) {
@@ -18,7 +19,7 @@ export async function POST(req: NextRequest) {
   }
   try {
     const customer = await customerFromRequest(req);
-    const res = await placeOrder(readCartToken(req), parsed.data, key, { ip, userAgent: req.headers.get("user-agent"), customerId: customer?.id });
+    const res = await placeOrder(readCartToken(req), parsed.data, key, { ip, userAgent: req.headers.get("user-agent"), customerId: customer?.id, source: readSource(req) });
     return ok(res, { status: 201 });
   } catch (err) {
     if (err instanceof CheckoutError) return fail(err.status, err.code, err.message);

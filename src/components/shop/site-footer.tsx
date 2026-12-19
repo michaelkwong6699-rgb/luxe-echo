@@ -23,7 +23,7 @@ export function SiteFooter() {
     { href: "/pages/aftercare", label: t("links.aftercare") },
   ];
   const help = [
-    { href: "/pages/client-care", label: t("links.clientCare") },
+    { href: "/client-care", label: t("links.clientCare") },
     { href: "/pages/shipping-returns", label: t("links.shippingReturns") },
     { href: "/pages/terms", label: t("links.terms") },
     { href: "/pages/privacy", label: t("links.privacy") },

@@ -451,5 +451,107 @@
     "deleteConfirm": "Type DELETE to confirm",
     "deleteButton": "Delete account",
     "error": "Something went wrong. Please try again."
+  },
+  "care": {
+    "title": "Client Care",
+    "metaDescription": "Write to Luxe Echo Client Care or book a private appointment with an advisor.",
+    "intro": "Our advisors answer within one working day, Monday to Saturday. For sizing, care, made-to-order pieces or an order on its way, write to us or book a private appointment.",
+    "writeTitle": "Write to us",
+    "bookTitle": "A private appointment",
+    "bookBody": "Thirty minutes by video or phone with an advisor, to choose a piece, check a fit or discuss a made-to-order commission.",
+    "bookCta": "Choose a time",
+    "emailTitle": "By email",
+    "aftercareTitle": "Aftercare",
+    "aftercareBody": "Leather and fine textiles reward a little attention. Keep each piece in its dust bag away from direct sun, let leather rest between wears, and bring marks to us rather than treating them at home. Our atelier cleans, conditions and repairs every piece we make.",
+    "aftercareCta": "Arrange a check or repair",
+    "form": {
+      "name": "Name",
+      "email": "Email",
+      "subject": "Subject",
+      "message": "Message",
+      "order": "Order number",
+      "orderHint": "Optional, for example LE-2026-0001",
+      "submit": "Send message",
+      "sending": "Sending…",
+      "sent": "Thank you. Your message has reached Client Care under reference {ref}, and a copy is on its way to your inbox.",
+      "error": "We could not send your message. Please check the fields and try again.",
+      "rateLimited": "You have sent several messages in a short time. Please try again a little later."
+    },
+    "appointment": {
+      "title": "Book an appointment",
+      "intro": "Choose a subject and a time that suits you. An advisor confirms by email and sends a calendar invitation.",
+      "topic": "Subject",
+      "topics": {
+        "choosing": "Choosing a piece",
+        "fit": "Fit and sizing",
+        "made_to_order": "Made to order",
+        "aftercare": "Aftercare and repairs"
+      },
+      "chooseTime": "Choose a time",
+      "timesIn": "Times shown in your time zone ({zone}).",
+      "noSlots": "No times are free in these days.",
+      "earlier": "Earlier",
+      "later": "Later",
+      "details": "Your details",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone (optional)",
+      "notes": "Anything we should prepare? (optional)",
+      "submit": "Request appointment",
+      "sending": "Sending…",
+      "requested": "Thank you. We have your request for {when}. An advisor will confirm it by email shortly, with a calendar invitation.",
+      "taken": "This time has just been taken. Please choose another.",
+      "error": "We could not book this time. Please check the fields and try again."
+    },
+    "manage": {
+      "title": "Your appointment",
+      "status": {
+        "requested": "Awaiting confirmation",
+        "confirmed": "Confirmed",
+        "cancelled": "Cancelled",
+        "completed": "Completed",
+        "no_show": "Missed"
+      },
+      "when": "When",
+      "topic": "Subject",
+      "join": "Join the video call",
+      "calendar": "Add to calendar",
+      "move": "Choose another time",
+      "moveSubmit": "Move appointment",
+      "cancel": "Cancel appointment",
+      "cancelConfirm": "Cancel this appointment?",
+      "cancelled": "Your appointment is cancelled. We hope to see you another time.",
+      "moved": "Your appointment has moved to {when}.",
+      "locked": "This appointment can no longer be changed online. Please write to Client Care.",
+      "invalid": "This link is not valid.",
+      "bookAgain": "Book a new appointment",
+      "error": "Something went wrong. Please try again."
+    },
+    "messages": {
+      "title": "Your conversation",
+      "you": "You",
+      "us": "Client Care",
+      "reply": "Your reply",
+      "send": "Send reply",
+      "sending": "Sending…",
+      "sent": "Your reply has been added. We will answer by email.",
+      "closed": "This conversation is closed. Please start a new one from the Client Care page.",
+      "invalid": "This link is not valid.",
+      "status": {
+        "open": "With Client Care",
+        "pending": "Awaiting your reply",
+        "resolved": "Resolved",
+        "closed": "Closed"
+      },
+      "error": "We could not send your reply. Please try again."
+    },
+    "unsubscribe": {
+      "title": "Unsubscribe",
+      "body": "Stop receiving news and invitations from Luxe Echo at this address? Emails about your orders and appointments will continue.",
+      "confirm": "Unsubscribe",
+      "done": "You are unsubscribed. Messages already on their way may still arrive for a short while.",
+      "invalid": "This link is not valid. You can change your preferences in your account.",
+      "error": "Something went wrong. Please try again."
+    }
   }
 }

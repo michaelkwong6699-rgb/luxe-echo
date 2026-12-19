@@ -10,6 +10,12 @@ const ITEMS: { href: string; label: string; area?: Area | Area[] }[] = [
   { href: "/admin/orders", label: "Orders", area: ["orders.read", "qc", "shipping"] },
   { href: "/admin/products", label: "Products", area: "products" },
   { href: "/admin/customers", label: "Clients", area: "customers" },
+  { href: "/admin/tickets", label: "Client Care", area: "tickets" },
+  { href: "/admin/appointments", label: "Appointments", area: "appointments" },
+  { href: "/admin/crm/leads", label: "Leads", area: "crm" },
+  { href: "/admin/crm/segments", label: "Segments", area: "crm" },
+  { href: "/admin/crm/campaigns", label: "Campaigns", area: "crm" },
+  { href: "/admin/crm/automations", label: "Automations", area: "crm" },
   { href: "/admin/settings", label: "Settings", area: "settings" },
   { href: "/admin/settings/staff", label: "Staff", area: "staff" },
 ];

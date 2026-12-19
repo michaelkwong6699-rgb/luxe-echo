@@ -6,6 +6,10 @@ export interface Rendered {
   subject: string;
   html: string;
   text: string;
+  /** Extra headers, e.g. List-Unsubscribe on marketing mail. */
+  headers?: Record<string, string>;
+  /** Small attachments, e.g. a calendar invitation (content base64). */
+  attachments?: { filename: string; contentType: string; content: string }[];
 }
 
 export interface OrderEmailData {
@@ -21,6 +25,10 @@ export interface OrderEmailData {
 }
 
 const money = (amount: string, currency: string) => formatMoney(amount, currency, "en");
+const SIGN_OFF = `— Client Care, Luxe Echo · ${BRAND.careEmail}`;
+const greet = (name: string | null | undefined) => (name?.trim() ? `Dear ${esc(name.trim())},` : "Dear client,");
+/** Plain text from Client Care as paragraphs, escaped. */
+const paragraphs = (text: string) => text.split(/\n{2,}/).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
 
 function itemsTable(o: OrderEmailData) {
   const rows = o.items
@@ -33,6 +41,16 @@ ${o.discountTotal !== "0.00" ? line("Invitation", `−${money(o.discountTotal, o
 ${line("Express delivery", "Complimentary")}
 ${o.taxTotal !== "0.00" ? line("Duties and taxes", money(o.taxTotal, o.currency)) : ""}
 <tr><td style="padding:12px 0;font-weight:600">Total</td><td align="right" style="padding:12px 0;font-weight:600">${money(o.grandTotal, o.currency)}</td></tr></table>`;
+}
+
+/**
+ * RFC 8058 headers for marketing mail. The page link (/<locale>/unsubscribe?t=…) becomes the one-click
+ * endpoint (/api/v1/unsubscribe?t=…), which mail providers POST to.
+ */
+function unsubscribeHeaders(pageUrl: string): Record<string, string> {
+  const u = new URL(pageUrl);
+  u.pathname = "/api/v1/unsubscribe";
+  return { "List-Unsubscribe": `<${u.toString()}>, <mailto:${BRAND.careEmail}?subject=unsubscribe>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" };
 }
 
 export const templates = {
@@ -97,6 +115,111 @@ ${items}`;
       subject: `${o.title} is available again`,
       html: layout({ preheader: "Back from the atelier.", heading: "Available again.", body, cta: { label: "View the piece", url: o.url } }),
       text: `${o.title} (${o.variant}) is available again: ${o.url}`,
+    };
+  },
+  /* ── Client Care (M5) ─────────────────────────────────────────── */
+
+  ticketReceived(o: { ref: string; name: string | null; subject: string; url: string }): Rendered {
+    const body = `<p style="margin:0">${greet(o.name)}</p><p>Thank you for writing to us. Your message, “${esc(o.subject)}”, is with Client Care as <strong>${esc(o.ref)}</strong>, and a member of the team will answer personally.</p><p>You can follow the conversation and add to it at any time.</p>`;
+    return {
+      subject: `[${o.ref}] We have your message`,
+      html: layout({ preheader: "Client Care will answer personally.", heading: "We have your message.", body, cta: { label: "View the conversation", url: o.url } }),
+      text: `${o.ref}: we have your message and Client Care will answer personally.\n\n${o.url}\n\n${SIGN_OFF}`,
+    };
+  },
+
+  ticketReply(o: { ref: string; subject: string; name: string | null; body: string; url: string }): Rendered {
+    const body = `<p style="margin:0">${greet(o.name)}</p>${paragraphs(o.body)}<p style="color:#7A746B;font-size:13px;margin-top:32px">Reply to this email or use the link below to answer.</p>`;
+    return {
+      subject: `[${o.ref}] ${o.subject}`,
+      html: layout({ preheader: o.body.slice(0, 90), heading: "From Client Care.", body, cta: { label: "View the conversation", url: o.url } }),
+      text: `${o.body}\n\n${o.url}\n\n${SIGN_OFF}`,
+    };
+  },
+
+  ticketEscalated(o: { ref: string; subject: string; overdueMinutes: number; url: string }): Rendered {
+    const body = `<p style="margin:0"><strong>${esc(o.ref)}</strong>, “${esc(o.subject)}”, has waited ${o.overdueMinutes} minutes past its response time and has been escalated.</p>`;
+    return {
+      subject: `Escalated: ${o.ref} ${o.subject}`,
+      html: layout({ preheader: "A client is waiting.", heading: "A client is waiting.", body, cta: { label: "Open the ticket", url: o.url } }),
+      text: `${o.ref} (${o.subject}) is ${o.overdueMinutes} minutes past its response time.\n${o.url}`,
+    };
+  },
+
+  appointmentRequested(o: { name: string; when: string; topic: string; url: string }): Rendered {
+    const body = `<p style="margin:0">${greet(o.name)}</p><p>Thank you for asking for an appointment with Client Care on <strong>${esc(o.when)}</strong> (${esc(o.topic)}).</p><p>A member of the team will confirm it shortly and send you a calendar invitation with the link for the video call.</p>`;
+    return {
+      subject: "Your appointment request",
+      html: layout({ preheader: "We will confirm it shortly.", heading: "Your appointment request.", body, cta: { label: "View or change", url: o.url } }),
+      text: `We have your request for ${o.when} (${o.topic}). We will confirm it shortly.\n${o.url}\n\n${SIGN_OFF}`,
+    };
+  },
+
+  appointmentConfirmed(o: { name: string; when: string; topic: string; with: string | null; meetingUrl: string | null; url: string; ics: string; updated: boolean }): Rendered {
+    const body = `<p style="margin:0">${greet(o.name)}</p><p>${o.updated ? "Your appointment has a new time" : "Your appointment is confirmed"}: <strong>${esc(o.when)}</strong>${o.with ? `, with ${esc(o.with)}` : ""}.</p><p>Topic: ${esc(o.topic)}</p>${o.meetingUrl ? `<p>Video call: <a href="${esc(o.meetingUrl)}" style="color:#121110">${esc(o.meetingUrl)}</a></p>` : ""}<p>The calendar invitation is attached.</p>`;
+    return {
+      subject: o.updated ? "Your appointment has a new time" : "Your appointment is confirmed",
+      html: layout({ preheader: o.when, heading: o.updated ? "A new time." : "We look forward to it.", body, cta: { label: "View or change", url: o.url } }),
+      text: `${o.updated ? "New time" : "Confirmed"}: ${o.when}${o.with ? ` with ${o.with}` : ""}.\nTopic: ${o.topic}\n${o.meetingUrl ? `Video call: ${o.meetingUrl}\n` : ""}${o.url}\n\n${SIGN_OFF}`,
+      attachments: [{ filename: "invite.ics", contentType: "text/calendar; method=REQUEST; charset=UTF-8", content: Buffer.from(o.ics).toString("base64") }],
+    };
+  },
+
+  appointmentCancelled(o: { name: string; when: string; url: string; ics: string }): Rendered {
+    const body = `<p style="margin:0">${greet(o.name)}</p><p>Your appointment on <strong>${esc(o.when)}</strong> is cancelled. If you would like another time, you are welcome to choose one.</p>`;
+    return {
+      subject: "Your appointment is cancelled",
+      html: layout({ preheader: o.when, heading: "Appointment cancelled.", body, cta: { label: "Choose another time", url: o.url } }),
+      text: `Your appointment on ${o.when} is cancelled.\n${o.url}\n\n${SIGN_OFF}`,
+      attachments: [{ filename: "cancel.ics", contentType: "text/calendar; method=CANCEL; charset=UTF-8", content: Buffer.from(o.ics).toString("base64") }],
+    };
+  },
+
+  appointmentReminder(o: { name: string; when: string; meetingUrl: string | null; url: string }): Rendered {
+    const body = `<p style="margin:0">${greet(o.name)}</p><p>A reminder of your appointment with Client Care: <strong>${esc(o.when)}</strong>.</p>${o.meetingUrl ? `<p>Video call: <a href="${esc(o.meetingUrl)}" style="color:#121110">${esc(o.meetingUrl)}</a></p>` : ""}`;
+    return {
+      subject: "Your appointment tomorrow",
+      html: layout({ preheader: o.when, heading: "Until tomorrow.", body, cta: { label: "View or change", url: o.url } }),
+      text: `A reminder of your appointment: ${o.when}.\n${o.meetingUrl ?? ""}\n${o.url}\n\n${SIGN_OFF}`,
+    };
+  },
+
+  abandonedBag(o: { name: string | null; second: boolean; items: { title: string; variant: string | null }[]; url: string; unsubscribeUrl: string }): Rendered {
+    const list = o.items.slice(0, 4).map((i) => `<li style="margin:4px 0">${esc(i.title)}${i.variant ? ` <span style="color:#7A746B">${esc(i.variant)}</span>` : ""}</li>`).join("");
+    const body = `<p style="margin:0">${greet(o.name)}</p><p>${o.second ? "We are still keeping your selection for you." : "We have kept your selection for you, just as you left it."}</p><ul style="padding-left:18px;margin:16px 0">${list}</ul><p>Runs are small, so we can't hold pieces indefinitely. If you have a question about size, material or delivery, Client Care is happy to help.</p><p style="color:#7A746B;font-size:12px;margin-top:32px"><a href="${esc(o.unsubscribeUrl)}" style="color:#7A746B">Stop these reminders</a></p>`;
+    return {
+      subject: o.second ? "Still keeping your selection" : "We kept your selection for you",
+      html: layout({ preheader: "Your selection, as you left it.", heading: "Kept for you.", body, cta: { label: "Return to your bag", url: o.url } }),
+      text: `We have kept your selection for you:\n${o.items.map((i) => `- ${i.title}${i.variant ? ` (${i.variant})` : ""}`).join("\n")}\n\n${o.url}\n\nStop these reminders: ${o.unsubscribeUrl}\n\n${SIGN_OFF}`,
+      headers: unsubscribeHeaders(o.unsubscribeUrl),
+    };
+  },
+
+  reviewRequest(o: { name: string | null; number: string; items: string[]; url: string }): Rendered {
+    const body = `<p style="margin:0">${greet(o.name)}</p><p>Your order ${esc(o.number)} arrived two weeks ago. Now that you have lived with ${o.items.length > 1 ? "your pieces" : `your ${esc(o.items[0] ?? "piece")}`} a little, we would value a few words on how it wears, for us and for other clients.</p>`;
+    return {
+      subject: "How is it wearing?",
+      html: layout({ preheader: "A few words, if you have a moment.", heading: "How is it wearing?", body, cta: { label: "Write a review", url: o.url } }),
+      text: `How is your order ${o.number} wearing? We would value a few words:\n${o.url}\n\n${SIGN_OFF}`,
+    };
+  },
+
+  aftercareReminder(o: { name: string | null; items: string[]; url: string }): Rendered {
+    const body = `<p style="margin:0">${greet(o.name)}</p><p>Six months with ${o.items.length > 1 ? "your pieces" : `your ${esc(o.items[0] ?? "piece")}`}. A little care now keeps it for years: condition full-grain leather lightly with a neutral balm, store bags stuffed and in their dust bag, and rest shoes on cedar trees between wears.</p><p>Edges, stitching or soles that need attention can come back to the atelier. Aftercare is for as long as you own the piece.</p>`;
+    return {
+      subject: "Six months on: caring for your piece",
+      html: layout({ preheader: "A little care keeps it for years.", heading: "Made to be kept.", body, cta: { label: "Read the aftercare guide", url: o.url } }),
+      text: `Six months on: a little care keeps your piece for years.\n${o.url}\n\n${SIGN_OFF}`,
+    };
+  },
+
+  automationMessage(o: { subject: string; heading: string; body: string; name: string | null; cta: { label: string; url: string } | null; unsubscribeUrl: string | null }): Rendered {
+    const foot = o.unsubscribeUrl ? `<p style="color:#7A746B;font-size:12px;margin-top:32px"><a href="${esc(o.unsubscribeUrl)}" style="color:#7A746B">Unsubscribe</a></p>` : "";
+    return {
+      subject: o.subject,
+      html: layout({ preheader: o.body.slice(0, 90), heading: o.heading, body: `${paragraphs(o.body)}${foot}`, cta: o.cta ?? undefined }),
+      text: `${o.body}${o.cta ? `\n\n${o.cta.label}: ${o.cta.url}` : ""}${o.unsubscribeUrl ? `\n\nUnsubscribe: ${o.unsubscribeUrl}` : ""}\n\n${SIGN_OFF}`,
+      ...(o.unsubscribeUrl && { headers: unsubscribeHeaders(o.unsubscribeUrl) }),
     };
   },
 };

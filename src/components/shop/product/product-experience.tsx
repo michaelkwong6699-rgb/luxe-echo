@@ -161,7 +161,7 @@ export function ProductExperience({ product, initialColour }: { product: Product
           </div>
 
           <div className="mt-6 flex items-center justify-between text-[13px]">
-            <Link href="/pages/client-care" className="link-hair">{t("bookAppointment")}</Link>
+            <Link href="/client-care/appointment" className="link-hair">{t("bookAppointment")}</Link>
             <span className="text-ink-60">{t("complimentaryDelivery")}</span>
           </div>
 
