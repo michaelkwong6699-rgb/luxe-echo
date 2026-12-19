@@ -12,6 +12,7 @@ import { OrderStatusWatch } from "@/components/shop/checkout/order-status-watch"
 import { RetryPayment } from "@/components/shop/checkout/retry-payment";
 import { orderCountry } from "@/modules/checkout/service";
 import { ClaimAccount } from "@/components/shop/checkout/claim-account";
+import { QcApproval } from "@/components/shop/checkout/qc-approval";
 
 export const dynamic = "force-dynamic";
 export const metadata = { robots: { index: false } };
@@ -61,6 +62,9 @@ export default async function SuccessPage({ params, searchParams }: Props) {
               <div className="flex justify-between border-t border-line pt-3 font-medium"><dt>{t("total")}</dt><dd className="tabular" data-testid="order-total">{formatMoney(o.grandTotal, o.currency, locale)}</dd></div>
             </dl>
           </section>
+          {(o.qcAwaitingApproval || o.qcApproved) && o.items.some((i) => i.qcPhotos.length > 0) && (
+            <QcApproval order={o.number} accessKey={key!} approved={o.qcApproved} items={o.items} />
+          )}
           {!customer && <div className="mt-16"><ClaimAccount email={o.email} /></div>}
           <Button asChild variant="outline" className="mt-12"><Link href="/collections/all">{t("continue")}</Link></Button>
         </>

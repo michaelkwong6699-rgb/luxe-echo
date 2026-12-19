@@ -384,7 +384,14 @@
         "infini": "Infini",
         "test": "TODO_TRANSLATE"
       }
-    }
+    },
+    "qcTitle": "Il suo pezzo, ispezionato",
+    "qcBody": "Queste fotografie mostrano esattamente il pezzo che riceverà, scattate dopo l'ispezione in 27 punti dell'atelier. Spediamo non appena le approva.",
+    "qcApprove": "Approva e autorizza la spedizione",
+    "qcApproved": "Grazie. Ha approvato le fotografie e il suo pezzo è in preparazione per la spedizione.",
+    "qcHelp": "Qualcosa non corrisponde alle sue aspettative? Risponda all'e-mail con le fotografie e il Client Care la aiuterà prima di qualsiasi spedizione.",
+    "qcError": "Non è stato possibile registrare la sua approvazione. Riprovi tra un momento.",
+    "qcPhotoAlt": "Fotografia d'ispezione {n} di {title}"
   },
   "account": {
     "title": "TODO_TRANSLATE",

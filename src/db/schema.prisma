@@ -93,6 +93,8 @@ model Customer {
   lifetimeValue    Decimal        @default(0) @map("lifetime_value") @db.Decimal(12, 2)
   orderCount       Int            @default(0) @map("order_count")
   tags             String[]
+  /// Internal note from Client Care; never shown to the client.
+  notes            String?        @db.Text
   sizeProfile      Json?          @map("size_profile")
   createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -152,22 +154,26 @@ model Session {
 }
 
 model StaffUser {
-  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  email           String         @unique
-  name            String?
-  passwordHash    String         @map("password_hash")
-  role            StaffRole
-  twoFactorSecret String?        @map("two_factor_secret")
-  active          Boolean        @default(true)
-  lastLoginAt     DateTime?      @map("last_login_at") @db.Timestamptz(6)
-  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
-  sessions        Session[]
-  auditLogs       AuditLog[]
-  leads           Lead[]
-  leadActivities  LeadActivity[]
-  tickets         Ticket[]
-  appointments    Appointment[]
+  id                 String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email              String         @unique
+  name               String?
+  passwordHash       String         @map("password_hash")
+  role               StaffRole
+  twoFactorSecret    String?        @map("two_factor_secret")
+  /// Set once the staff member has confirmed a code from their authenticator; until then they must enrol.
+  twoFactorEnabledAt DateTime?      @map("two_factor_enabled_at") @db.Timestamptz(6)
+  /// Last TOTP time step accepted, so a code cannot be used twice.
+  twoFactorLastStep  Int?           @map("two_factor_last_step")
+  active             Boolean        @default(true)
+  lastLoginAt        DateTime?      @map("last_login_at") @db.Timestamptz(6)
+  createdAt          DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  sessions           Session[]
+  auditLogs          AuditLog[]
+  leads              Lead[]
+  leadActivities     LeadActivity[]
+  tickets            Ticket[]
+  appointments       Appointment[]
 
   @@map("staff_users")
 }
@@ -445,6 +451,7 @@ model Order {
   paymentProvider   String?              @map("payment_provider")
   reviewRequired    Boolean              @default(false) @map("review_required")
   reservedUntil     DateTime?            @map("reserved_until") @db.Timestamptz(6)
+  qcApprovedAt      DateTime?            @map("qc_approved_at") @db.Timestamptz(6)
   createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt         DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
   customer          Customer?            @relation(fields: [customerId], references: [id], onDelete: SetNull)
@@ -483,18 +490,19 @@ model OrderItem {
 }
 
 model Payment {
-  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  orderId     String        @map("order_id") @db.Uuid
-  provider    String
-  providerRef String?       @unique @map("provider_ref")
-  amount      Decimal       @db.Decimal(12, 2)
-  currency    String
-  status      PaymentStatus
-  failureCode String?       @map("failure_code")
-  raw         Json?
-  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
-  order       Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId        String        @map("order_id") @db.Uuid
+  provider       String
+  providerRef    String?       @unique @map("provider_ref")
+  amount         Decimal       @db.Decimal(12, 2)
+  currency       String
+  status         PaymentStatus
+  failureCode    String?       @map("failure_code")
+  refundedAmount Decimal       @default(0) @map("refunded_amount") @db.Decimal(12, 2)
+  raw            Json?
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  order          Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId])
   @@map("payments")
@@ -506,6 +514,8 @@ model Shipment {
   carrier     String
   tracking    String
   status      String
+  /// [{ orderItemId, quantity }]; null means the whole order (single shipment).
+  items       Json?
   events      Json?
   shippedAt   DateTime? @map("shipped_at") @db.Timestamptz(6)
   deliveredAt DateTime? @map("delivered_at") @db.Timestamptz(6)

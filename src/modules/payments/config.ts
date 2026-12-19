@@ -1,9 +1,11 @@
+import { z } from "zod";
 import { isEU, type ProviderId } from "../checkout/regions";
 
 /**
  * Payment settings: which providers are switched on and, per region, the order in which they are
- * offered at checkout (the first one is preselected). Until the M4 admin stores these in the database,
- * they come from environment variables layered over the defaults below:
+ * offered at checkout (the first one is preselected). The owner edits them in the admin (Settings →
+ * Payments); once saved there, the saved settings are used. Until then (or after "Use environment
+ * defaults" in the admin) they come from environment variables layered over the defaults below:
  *
  *   PAYMENTS_STRIPE_ENABLED=false             switch one provider off (stripe, paypal, mollie, infini)
  *   PAYMENTS_ORDER_EU=mollie,stripe,infini    order for EU billing countries
@@ -69,3 +71,13 @@ export function providerOrder(country: string, settings: PaymentSettings): RealP
   const list = settings.order[country] ?? (isEU(country) ? settings.order.EU : undefined) ?? settings.order["*"] ?? [];
   return list.filter((id) => settings.enabled[id]);
 }
+
+const providerId = z.enum(["stripe", "paypal", "mollie", "infini"]);
+
+/** Settings as saved from the admin. "*" (everywhere else) must exist so every country has a list. */
+export const paymentSettingsSchema = z
+  .object({
+    enabled: z.object({ stripe: z.boolean(), paypal: z.boolean(), mollie: z.boolean(), infini: z.boolean() }),
+    order: z.record(z.string().regex(/^([A-Z]{2}|EU|\*)$/, "Use a two-letter country code, EU or *"), z.array(providerId).max(4).refine((l) => new Set(l).size === l.length, "A provider is listed twice")),
+  })
+  .refine((s) => Array.isArray(s.order["*"]), { message: "The default region (*) is required", path: ["order"] });

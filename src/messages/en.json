@@ -384,7 +384,14 @@
         "infini": "Infini",
         "test": "the local test"
       }
-    }
+    },
+    "qcTitle": "Your piece, inspected",
+    "qcBody": "These photographs show the exact piece that will be sent to you, taken after the atelier's 27-point inspection. We dispatch as soon as you approve them.",
+    "qcApprove": "Approve and release for dispatch",
+    "qcApproved": "Thank you. You approved the photographs and your piece is being prepared for dispatch.",
+    "qcHelp": "Something not as you expected? Reply to the email with the photographs and Client Care will help before anything is sent.",
+    "qcError": "We couldn't record your approval. Please try again in a moment.",
+    "qcPhotoAlt": "Inspection photograph {n} of {title}"
   },
   "account": {
     "title": "Your account",

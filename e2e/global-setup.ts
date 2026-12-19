@@ -10,6 +10,10 @@ export default async function globalSetup() {
   const db = new PrismaClient({ datasourceUrl: url });
   try {
     await db.variant.updateMany({ where: { product: { slug: { in: E2E_PRODUCTS } }, stock: { lt: 50 } }, data: { stock: 50 } });
+    // Dev staff sign in with generated authenticator codes; forget the last used step so a rerun can sign in at once.
+    await db.staffUser.updateMany({ where: { email: { endsWith: "@luxeecho.test" } }, data: { twoFactorLastStep: null } });
+    // Admin tests change these; start each run from the environment's payment settings and an open allowlist.
+    await db.setting.deleteMany({ where: { key: { in: ["payments", "admin.security"] } } });
   } finally {
     await db.$disconnect();
   }

@@ -1,6 +1,6 @@
 import { fromMinor, toMinor } from "@/lib/currency";
 import { pspFetch } from "./http";
-import { PaymentRejectedError, WebhookVerificationError, type CheckoutRequest, type PaymentProvider, type WebhookResult } from "./types";
+import { PaymentRejectedError, WebhookVerificationError, type CheckoutRequest, type PaymentProvider, type RefundRequest, type WebhookResult } from "./types";
 
 /**
  * PayPal Checkout (Orders v2, hosted approval page). The buyer approves on PayPal, then we capture:
@@ -157,5 +157,17 @@ export const paypal: PaymentProvider = {
     const order = await captureIfApproved(providerRef);
     const result = outcomeFromOrder(order, "", "sync");
     return { ...result, eventId: `sync:${providerRef}:${result.outcome}`, type: `sync.${order.status}` };
+  },
+
+  async refund(req: RefundRequest) {
+    const order = (await call(`/v2/checkout/orders/${encodeURIComponent(req.providerRef)}`)) as PayPalOrder;
+    const capture = order.purchase_units?.[0]?.payments?.captures?.find((c) => c.status === "COMPLETED" || c.status === "PARTIALLY_REFUNDED");
+    if (!capture) throw new Error("This PayPal order has no completed capture to refund.");
+    const r = (await call(`/v2/payments/captures/${encodeURIComponent(capture.id)}/refund`, {
+      method: "POST",
+      requestId: req.key,
+      body: JSON.stringify({ amount: { value: fromMinor(req.amountMinor), currency_code: req.currency } }),
+    })) as { id: string };
+    return { refundRef: r.id };
   },
 };

@@ -6,7 +6,7 @@
  */
 import { createPrivateKey } from "node:crypto";
 import { isPublicSite } from "../src/lib/release-guard";
-import { REAL_PROVIDERS, loadPaymentSettings, providerOrder } from "../src/modules/payments/config";
+import { REAL_PROVIDERS, loadPaymentSettings, paymentSettingsSchema, providerOrder, type PaymentSettings } from "../src/modules/payments/config";
 import { PROVIDERS } from "../src/modules/payments/router";
 import { SHIPPING_COUNTRIES } from "../src/modules/checkout/regions";
 import { SUPPORTED_CURRENCIES } from "../src/lib/currency";
@@ -22,9 +22,35 @@ if (env.PAYMENTS_TEST_MODE === "true") errors.push("PAYMENTS_TEST_MODE is true. 
 if (!isPublicSite(env.SITE_URL)) errors.push(`SITE_URL (${env.SITE_URL ?? "unset"}) is not a public https address.`);
 if (!env.APP_SECRET || env.APP_SECRET.length < 32 || env.APP_SECRET.startsWith("change-me")) errors.push("APP_SECRET must be at least 32 random characters.");
 
-// 2. Payment settings parse.
-const { settings, problems } = loadPaymentSettings(env);
-errors.push(...problems);
+// 2. Payment settings parse. Settings saved in the admin take precedence over the environment.
+const fromEnv = loadPaymentSettings(env);
+errors.push(...fromEnv.problems);
+let settings: PaymentSettings = fromEnv.settings;
+let source = "environment";
+let ipAllowlist: string[] = [];
+if (env.DATABASE_URL) {
+  try {
+    const { db } = await import("../src/lib/db");
+    const rows = await db.setting.findMany({ where: { key: { in: ["payments", "admin.security"] } } });
+    const saved = rows.find((r) => r.key === "payments");
+    if (saved) {
+      const parsed = paymentSettingsSchema.safeParse(saved.value);
+      if (parsed.success) {
+        settings = parsed.data;
+        source = "admin";
+      } else errors.push("Payment settings saved in the admin are invalid. Open Settings → Payments and save them again.");
+    }
+    const devStaff = await db.staffUser.count({ where: { email: { endsWith: "@luxeecho.test" }, active: true } });
+    if (devStaff) errors.push(`${devStaff} dev staff account(s) (@luxeecho.test) are active. They have a published password: deactivate them.`);
+    ipAllowlist = ((rows.find((r) => r.key === "admin.security")?.value as { ipAllowlist?: string[] } | undefined)?.ipAllowlist) ?? [];
+    await db.$disconnect();
+  } catch (err) {
+    warnings.push(`Could not read admin settings from the database (${String(err).slice(0, 120)}); checked the environment's payment settings only.`);
+  }
+} else warnings.push("DATABASE_URL is not set; payment settings saved in the admin were not checked.");
+if (ipAllowlist.length && !env.CLIENT_IP_HEADER) {
+  warnings.push("An admin IP allowlist is set but CLIENT_IP_HEADER is not: behind a proxy, set it to the header your proxy sets (for example cf-connecting-ip).");
+}
 
 // 3. Each provider: switched on, credentials present, live or sandbox.
 const rows: string[] = [];
@@ -61,7 +87,7 @@ for (const country of SHIPPING_COUNTRIES) {
 }
 if (gaps.length) errors.push(`No payment provider for: ${gaps.join(", ")}.`);
 
-console.log("Payment providers:\n" + rows.join("\n"));
+console.log(`Payment providers (settings from the ${source}):\n` + rows.join("\n"));
 for (const [region, ids] of Object.entries(settings.order)) console.log(`  order ${region === "*" ? "DEFAULT" : region}: ${ids.join(", ")}`);
 for (const w of warnings) console.log(`warning: ${w}`);
 for (const e of errors) console.log(`error: ${e}`);
