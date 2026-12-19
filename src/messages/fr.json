@@ -451,5 +451,107 @@
     "deleteConfirm": "TODO_TRANSLATE",
     "deleteButton": "TODO_TRANSLATE",
     "error": "TODO_TRANSLATE"
+  },
+  "care": {
+    "title": "Service client",
+    "metaDescription": "Écrivez au service client Luxe Echo ou réservez un rendez-vous privé avec un conseiller.",
+    "intro": "Nos conseillers répondent sous un jour ouvré, du lundi au samedi. Pour une taille, l'entretien, une pièce sur commande ou une commande en route, écrivez-nous ou réservez un rendez-vous privé.",
+    "writeTitle": "Nous écrire",
+    "bookTitle": "Un rendez-vous privé",
+    "bookBody": "Trente minutes en visio ou par téléphone avec un conseiller, pour choisir une pièce, vérifier une taille ou parler d'une commande sur mesure.",
+    "bookCta": "Choisir un horaire",
+    "emailTitle": "Par e-mail",
+    "aftercareTitle": "Entretien",
+    "aftercareBody": "Le cuir et les belles matières demandent un peu d'attention. Rangez chaque pièce dans sa housse, à l'abri du soleil, laissez le cuir reposer entre deux ports et confiez-nous les taches plutôt que de les traiter vous-même. Notre atelier nettoie, nourrit et répare chaque pièce que nous réalisons.",
+    "aftercareCta": "Organiser un contrôle ou une réparation",
+    "form": {
+      "name": "Nom",
+      "email": "E-mail",
+      "subject": "Objet",
+      "message": "Message",
+      "order": "Numéro de commande",
+      "orderHint": "Facultatif, par exemple LE-2026-0001",
+      "submit": "Envoyer le message",
+      "sending": "Envoi…",
+      "sent": "Merci. Votre message est parvenu au service client sous la référence {ref} ; une copie vous a été envoyée par e-mail.",
+      "error": "Votre message n'a pas pu être envoyé. Vérifiez les champs et réessayez.",
+      "rateLimited": "Vous avez envoyé plusieurs messages en peu de temps. Veuillez réessayer un peu plus tard."
+    },
+    "appointment": {
+      "title": "Réserver un rendez-vous",
+      "intro": "Choisissez un sujet et un horaire qui vous conviennent. Un conseiller confirme par e-mail et vous envoie une invitation d'agenda.",
+      "topic": "Sujet",
+      "topics": {
+        "choosing": "Choisir une pièce",
+        "fit": "Coupe et tailles",
+        "made_to_order": "Sur commande",
+        "aftercare": "Entretien et réparations"
+      },
+      "chooseTime": "Choisir un horaire",
+      "timesIn": "Horaires affichés dans votre fuseau ({zone}).",
+      "noSlots": "Aucun horaire n'est libre ces jours-là.",
+      "earlier": "Plus tôt",
+      "later": "Plus tard",
+      "details": "Vos coordonnées",
+      "name": "Nom",
+      "email": "E-mail",
+      "phone": "Téléphone (facultatif)",
+      "notes": "Souhaitez-vous que nous préparions quelque chose ? (facultatif)",
+      "submit": "Demander le rendez-vous",
+      "sending": "Envoi…",
+      "requested": "Merci. Nous avons bien reçu votre demande pour {when}. Un conseiller la confirmera rapidement par e-mail, avec une invitation d'agenda.",
+      "taken": "Cet horaire vient d'être pris. Veuillez en choisir un autre.",
+      "error": "Cet horaire n'a pas pu être réservé. Vérifiez les champs et réessayez."
+    },
+    "manage": {
+      "title": "Votre rendez-vous",
+      "status": {
+        "requested": "En attente de confirmation",
+        "confirmed": "Confirmé",
+        "cancelled": "Annulé",
+        "completed": "Terminé",
+        "no_show": "Manqué"
+      },
+      "when": "Quand",
+      "topic": "Sujet",
+      "join": "Rejoindre l'appel vidéo",
+      "calendar": "Ajouter à l'agenda",
+      "move": "Choisir un autre horaire",
+      "moveSubmit": "Déplacer le rendez-vous",
+      "cancel": "Annuler le rendez-vous",
+      "cancelConfirm": "Annuler ce rendez-vous ?",
+      "cancelled": "Votre rendez-vous est annulé. Nous espérons vous retrouver une autre fois.",
+      "moved": "Votre rendez-vous est déplacé au {when}.",
+      "locked": "Ce rendez-vous ne peut plus être modifié en ligne. Veuillez écrire au service client.",
+      "invalid": "Ce lien n'est pas valide.",
+      "bookAgain": "Réserver un nouveau rendez-vous",
+      "error": "Une erreur est survenue. Veuillez réessayer."
+    },
+    "messages": {
+      "title": "Votre échange",
+      "you": "Vous",
+      "us": "Service client",
+      "reply": "Votre réponse",
+      "send": "Envoyer la réponse",
+      "sending": "Envoi…",
+      "sent": "Votre réponse a été ajoutée. Nous vous répondrons par e-mail.",
+      "closed": "Cet échange est clos. Veuillez en commencer un nouveau depuis la page Service client.",
+      "invalid": "Ce lien n'est pas valide.",
+      "status": {
+        "open": "Chez le service client",
+        "pending": "En attente de votre réponse",
+        "resolved": "Résolu",
+        "closed": "Clos"
+      },
+      "error": "Votre réponse n'a pas pu être envoyée. Veuillez réessayer."
+    },
+    "unsubscribe": {
+      "title": "Se désabonner",
+      "body": "Ne plus recevoir les nouvelles et invitations de Luxe Echo à cette adresse ? Les e-mails concernant vos commandes et rendez-vous continueront.",
+      "confirm": "Se désabonner",
+      "done": "Vous êtes désabonné. Les messages déjà en route peuvent encore arriver pendant un court moment.",
+      "invalid": "Ce lien n'est pas valide. Vous pouvez modifier vos préférences dans votre compte.",
+      "error": "Une erreur est survenue. Veuillez réessayer."
+    }
   }
 }

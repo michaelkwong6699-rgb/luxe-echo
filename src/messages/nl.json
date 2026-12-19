@@ -451,5 +451,107 @@
     "deleteConfirm": "TODO_TRANSLATE",
     "deleteButton": "TODO_TRANSLATE",
     "error": "TODO_TRANSLATE"
+  },
+  "care": {
+    "title": "Klantenservice",
+    "metaDescription": "Schrijf de klantenservice van Luxe Echo of boek een persoonlijke afspraak met een adviseur.",
+    "intro": "Onze adviseurs antwoorden binnen één werkdag, van maandag tot zaterdag. Voor maten, verzorging, maatwerk of een bestelling onderweg: schrijf ons of boek een persoonlijke afspraak.",
+    "writeTitle": "Schrijf ons",
+    "bookTitle": "Een persoonlijke afspraak",
+    "bookBody": "Dertig minuten via video of telefoon met een adviseur, om een stuk te kiezen, een pasvorm te controleren of maatwerk te bespreken.",
+    "bookCta": "Kies een tijd",
+    "emailTitle": "Per e-mail",
+    "aftercareTitle": "Verzorging",
+    "aftercareBody": "Leer en fijne stoffen belonen een beetje aandacht. Bewaar elk stuk in zijn stofzak, uit direct zonlicht, laat leer rusten tussen het dragen door en breng vlekken naar ons in plaats van ze thuis te behandelen. Ons atelier reinigt, voedt en herstelt elk stuk dat wij maken.",
+    "aftercareCta": "Controle of reparatie regelen",
+    "form": {
+      "name": "Naam",
+      "email": "E-mail",
+      "subject": "Onderwerp",
+      "message": "Bericht",
+      "order": "Bestelnummer",
+      "orderHint": "Optioneel, bijvoorbeeld LE-2026-0001",
+      "submit": "Bericht versturen",
+      "sending": "Versturen…",
+      "sent": "Dank u. Uw bericht is bij de klantenservice aangekomen onder referentie {ref}; een kopie is onderweg naar uw inbox.",
+      "error": "Uw bericht kon niet worden verstuurd. Controleer de velden en probeer het opnieuw.",
+      "rateLimited": "U hebt in korte tijd meerdere berichten verstuurd. Probeer het iets later opnieuw."
+    },
+    "appointment": {
+      "title": "Afspraak boeken",
+      "intro": "Kies een onderwerp en een tijd die u schikt. Een adviseur bevestigt per e-mail en stuurt een agenda-uitnodiging.",
+      "topic": "Onderwerp",
+      "topics": {
+        "choosing": "Een stuk kiezen",
+        "fit": "Pasvorm en maten",
+        "made_to_order": "Maatwerk",
+        "aftercare": "Verzorging en reparaties"
+      },
+      "chooseTime": "Kies een tijd",
+      "timesIn": "Tijden in uw tijdzone ({zone}).",
+      "noSlots": "Op deze dagen zijn geen tijden vrij.",
+      "earlier": "Eerder",
+      "later": "Later",
+      "details": "Uw gegevens",
+      "name": "Naam",
+      "email": "E-mail",
+      "phone": "Telefoon (optioneel)",
+      "notes": "Zullen we iets voorbereiden? (optioneel)",
+      "submit": "Afspraak aanvragen",
+      "sending": "Versturen…",
+      "requested": "Dank u. We hebben uw aanvraag voor {when} ontvangen. Een adviseur bevestigt die binnenkort per e-mail, met een agenda-uitnodiging.",
+      "taken": "Deze tijd is zojuist bezet. Kies een andere.",
+      "error": "Deze tijd kon niet worden geboekt. Controleer de velden en probeer het opnieuw."
+    },
+    "manage": {
+      "title": "Uw afspraak",
+      "status": {
+        "requested": "Wacht op bevestiging",
+        "confirmed": "Bevestigd",
+        "cancelled": "Geannuleerd",
+        "completed": "Afgerond",
+        "no_show": "Gemist"
+      },
+      "when": "Wanneer",
+      "topic": "Onderwerp",
+      "join": "Deelnemen aan het videogesprek",
+      "calendar": "Toevoegen aan agenda",
+      "move": "Een andere tijd kiezen",
+      "moveSubmit": "Afspraak verplaatsen",
+      "cancel": "Afspraak annuleren",
+      "cancelConfirm": "Deze afspraak annuleren?",
+      "cancelled": "Uw afspraak is geannuleerd. We hopen u een andere keer te zien.",
+      "moved": "Uw afspraak is verplaatst naar {when}.",
+      "locked": "Deze afspraak kan niet meer online worden gewijzigd. Schrijf de klantenservice.",
+      "invalid": "Deze link is niet geldig.",
+      "bookAgain": "Een nieuwe afspraak boeken",
+      "error": "Er ging iets mis. Probeer het opnieuw."
+    },
+    "messages": {
+      "title": "Uw gesprek",
+      "you": "U",
+      "us": "Klantenservice",
+      "reply": "Uw antwoord",
+      "send": "Antwoord versturen",
+      "sending": "Versturen…",
+      "sent": "Uw antwoord is toegevoegd. We antwoorden per e-mail.",
+      "closed": "Dit gesprek is gesloten. Begin een nieuw gesprek via de klantenservicepagina.",
+      "invalid": "Deze link is niet geldig.",
+      "status": {
+        "open": "Bij de klantenservice",
+        "pending": "Wacht op uw antwoord",
+        "resolved": "Opgelost",
+        "closed": "Gesloten"
+      },
+      "error": "Uw antwoord kon niet worden verstuurd. Probeer het opnieuw."
+    },
+    "unsubscribe": {
+      "title": "Afmelden",
+      "body": "Geen nieuws en uitnodigingen van Luxe Echo meer ontvangen op dit adres? E-mails over uw bestellingen en afspraken blijven komen.",
+      "confirm": "Afmelden",
+      "done": "U bent afgemeld. Berichten die al onderweg zijn, kunnen nog even binnenkomen.",
+      "invalid": "Deze link is niet geldig. U kunt uw voorkeuren wijzigen in uw account.",
+      "error": "Er ging iets mis. Probeer het opnieuw."
+    }
   }
 }

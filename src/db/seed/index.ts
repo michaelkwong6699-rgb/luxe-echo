@@ -20,6 +20,8 @@ import { SAMPLE_REVIEWS } from "./reviews";
 import { hashPassword } from "../../modules/auth/crypto";
 import { DEV_STAFF_PASSWORD, DEV_STAFF_ROLES, devTotpSecret } from "./staff";
 import { isPublicSite } from "../../lib/release-guard";
+import { DEV_LEADS, DEV_TICKETS, SEED_AUTOMATIONS, SEED_MACROS, SEED_SEGMENTS } from "./crm";
+import { AVAILABILITY_KEY, DEFAULT_AVAILABILITY, slaDue } from "../../modules/crm/defaults";
 
 const db = new PrismaClient();
 const profile = (process.env.SEED_PROFILE ?? "dev") as "dev" | "staging";
@@ -235,6 +237,35 @@ async function seedDevSamples() {
   }
 }
 
+/** CRM defaults (every profile). Rows the team has since edited are left alone: only missing ones are created. */
+async function seedCrm() {
+  for (const m of SEED_MACROS) await db.ticketMacro.upsert({ where: { name: m.name }, create: m, update: {} });
+  for (const s of SEED_SEGMENTS) {
+    if (await db.segment.findFirst({ where: { name: s.name }, select: { id: true } })) continue;
+    await db.segment.create({ data: { name: s.name, description: s.description, isDynamic: s.isDynamic, rules: s.rules as unknown as Prisma.InputJsonValue } });
+  }
+  for (const a of SEED_AUTOMATIONS) {
+    if (await db.automation.findFirst({ where: { name: a.name }, select: { id: true } })) continue;
+    await db.automation.create({ data: { name: a.name, trigger: a.trigger, conditions: a.conditions as unknown as Prisma.InputJsonValue, actions: a.actions as unknown as Prisma.InputJsonValue, delayMinutes: a.delayMinutes, enabled: false } });
+  }
+  await db.setting.upsert({ where: { key: AVAILABILITY_KEY }, create: { key: AVAILABILITY_KEY, value: DEFAULT_AVAILABILITY as unknown as Prisma.InputJsonValue }, update: {} });
+}
+
+/** Dev-only sample leads and tickets on the sample clients. */
+async function seedDevCrm() {
+  const owner = await db.staffUser.findUnique({ where: { email: "manager@luxeecho.test" }, select: { id: true } });
+  for (const [i, l] of DEV_LEADS.entries()) {
+    if (await db.lead.findFirst({ where: { email: l.email }, select: { id: true } })) continue;
+    const customer = await db.customer.findUnique({ where: { email: l.email }, select: { id: true } });
+    await db.lead.create({ data: { ...l, value: new Prisma.Decimal(l.value), customerId: customer?.id ?? null, ownerId: owner?.id ?? null, position: i, stageAt: new Date(Date.now() - (i + 1) * 2 * 86_400_000) } });
+  }
+  for (const t of DEV_TICKETS) {
+    if (await db.ticket.findFirst({ where: { email: t.email, subject: t.subject }, select: { id: true } })) continue;
+    const customer = await db.customer.findUnique({ where: { email: t.email }, select: { id: true } });
+    await db.ticket.create({ data: { email: t.email, name: t.name, subject: t.subject, channel: t.channel, priority: t.priority, status: "open", slaDueAt: slaDue(t.priority), customerId: customer?.id ?? null, messages: { create: { authorType: "customer", body: t.body } } } });
+  }
+}
+
 /** Dev-only staff accounts, one per role (see ./staff.ts). */
 async function seedDevStaff() {
   const passwordHash = await hashPassword(DEV_STAFF_PASSWORD);
@@ -252,9 +283,11 @@ async function main() {
   await seedCatalogue();
   await seedSettings();
   await seedCurrencyRates();
+  await seedCrm();
   if (profile === "dev") {
     await seedDevSamples();
     await seedDevStaff();
+    await seedDevCrm();
   }
   const [products, variants, media] = await Promise.all([db.product.count(), db.variant.count(), db.mediaAsset.count()]);
   console.log(JSON.stringify({ msg: "seed complete", profile, products, variants, media, ms: Date.now() - t0 }));

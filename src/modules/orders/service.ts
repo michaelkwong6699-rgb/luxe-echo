@@ -10,6 +10,7 @@ import { getProvider } from "../payments/router";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { signOrderAccess } from "./access";
 import { canTransition } from "./state";
+import { emitTrigger } from "../crm/automations";
 
 export class OrderTransitionError extends Error {
   status = 409;
@@ -49,7 +50,7 @@ export async function transitionOrder(
         status: to,
         ...(to === "paid" && { paymentStatus: "captured", reservedUntil: null }),
         ...(to === "shipped" && { carrier: opts.carrier, trackingNumber: opts.tracking }),
-        ...(to === "delivered" && { fulfillmentStatus: "fulfilled" }),
+        ...(to === "delivered" && { fulfillmentStatus: "fulfilled", deliveredAt: new Date() }),
         ...(to === "refunded" && { paymentStatus: "refunded" }),
       },
     });
@@ -70,6 +71,9 @@ export async function transitionOrder(
   const result = opts.tx ? await run(opts.tx) : await db.$transaction(run);
 
   const ship = result.shippingAddress as { firstName: string };
+  if (to === "delivered" && !opts.tx) {
+    await emitTrigger("order.delivered", { subjectKey: `order:${orderId}`, email: result.email, customerId: result.customerId, context: { order: result.number } });
+  }
   if (to === "shipped" && !opts.skipShipment) {
     await queueEmail({ to: result.email, template: "orderShipped", dedupeKey: `order-shipped:${orderId}`, data: { number: result.number, carrier: opts.carrier!, tracking: opts.tracking!, url: orderUrl(result.number), name: ship.firstName } });
   }

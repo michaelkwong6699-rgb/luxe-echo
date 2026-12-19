@@ -451,5 +451,107 @@
     "deleteConfirm": "TODO_TRANSLATE",
     "deleteButton": "TODO_TRANSLATE",
     "error": "TODO_TRANSLATE"
+  },
+  "care": {
+    "title": "Servizio clienti",
+    "metaDescription": "Scriva al Servizio clienti Luxe Echo o prenoti un appuntamento privato con un consulente.",
+    "intro": "I nostri consulenti rispondono entro un giorno lavorativo, dal lunedì al sabato. Per taglie, cura, pezzi su ordinazione o un ordine in arrivo, ci scriva o prenoti un appuntamento privato.",
+    "writeTitle": "Ci scriva",
+    "bookTitle": "Un appuntamento privato",
+    "bookBody": "Trenta minuti in video o al telefono con un consulente, per scegliere un pezzo, verificare una vestibilità o parlare di una commissione su misura.",
+    "bookCta": "Scegliere un orario",
+    "emailTitle": "Via e-mail",
+    "aftercareTitle": "Cura",
+    "aftercareBody": "La pelle e i tessuti pregiati ricambiano un po' di attenzione. Conservi ogni pezzo nella sua sacca, lontano dalla luce diretta, lasci riposare la pelle tra un utilizzo e l'altro e ci affidi le macchie invece di trattarle a casa. Il nostro atelier pulisce, nutre e ripara ogni pezzo che realizziamo.",
+    "aftercareCta": "Organizzare un controllo o una riparazione",
+    "form": {
+      "name": "Nome",
+      "email": "E-mail",
+      "subject": "Oggetto",
+      "message": "Messaggio",
+      "order": "Numero d'ordine",
+      "orderHint": "Facoltativo, ad esempio LE-2026-0001",
+      "submit": "Invia messaggio",
+      "sending": "Invio…",
+      "sent": "Grazie. Il suo messaggio è arrivato al Servizio clienti con il riferimento {ref}; una copia è in arrivo nella sua casella.",
+      "error": "Non è stato possibile inviare il messaggio. Controlli i campi e riprovi.",
+      "rateLimited": "Ha inviato diversi messaggi in poco tempo. Riprovi un po' più tardi."
+    },
+    "appointment": {
+      "title": "Prenotare un appuntamento",
+      "intro": "Scelga un argomento e un orario adatto a lei. Un consulente conferma via e-mail e invia un invito di calendario.",
+      "topic": "Argomento",
+      "topics": {
+        "choosing": "Scegliere un pezzo",
+        "fit": "Vestibilità e taglie",
+        "made_to_order": "Su ordinazione",
+        "aftercare": "Cura e riparazioni"
+      },
+      "chooseTime": "Scegliere un orario",
+      "timesIn": "Orari nel suo fuso orario ({zone}).",
+      "noSlots": "Nessun orario libero in questi giorni.",
+      "earlier": "Prima",
+      "later": "Dopo",
+      "details": "I suoi dati",
+      "name": "Nome",
+      "email": "E-mail",
+      "phone": "Telefono (facoltativo)",
+      "notes": "Desidera che prepariamo qualcosa? (facoltativo)",
+      "submit": "Richiedi appuntamento",
+      "sending": "Invio…",
+      "requested": "Grazie. Abbiamo ricevuto la sua richiesta per {when}. Un consulente la confermerà a breve via e-mail, con un invito di calendario.",
+      "taken": "Questo orario è appena stato preso. Ne scelga un altro.",
+      "error": "Non è stato possibile prenotare questo orario. Controlli i campi e riprovi."
+    },
+    "manage": {
+      "title": "Il suo appuntamento",
+      "status": {
+        "requested": "In attesa di conferma",
+        "confirmed": "Confermato",
+        "cancelled": "Annullato",
+        "completed": "Concluso",
+        "no_show": "Mancato"
+      },
+      "when": "Quando",
+      "topic": "Argomento",
+      "join": "Partecipa alla videochiamata",
+      "calendar": "Aggiungi al calendario",
+      "move": "Scegliere un altro orario",
+      "moveSubmit": "Sposta appuntamento",
+      "cancel": "Annulla appuntamento",
+      "cancelConfirm": "Annullare questo appuntamento?",
+      "cancelled": "Il suo appuntamento è annullato. Speriamo di vederla un'altra volta.",
+      "moved": "Il suo appuntamento è stato spostato a {when}.",
+      "locked": "Questo appuntamento non può più essere modificato online. Scriva al Servizio clienti.",
+      "invalid": "Questo link non è valido.",
+      "bookAgain": "Prenota un nuovo appuntamento",
+      "error": "Qualcosa è andato storto. Riprovi."
+    },
+    "messages": {
+      "title": "La sua conversazione",
+      "you": "Lei",
+      "us": "Servizio clienti",
+      "reply": "La sua risposta",
+      "send": "Invia risposta",
+      "sending": "Invio…",
+      "sent": "La sua risposta è stata aggiunta. Le risponderemo via e-mail.",
+      "closed": "Questa conversazione è chiusa. Ne inizi una nuova dalla pagina Servizio clienti.",
+      "invalid": "Questo link non è valido.",
+      "status": {
+        "open": "Presso il Servizio clienti",
+        "pending": "In attesa della sua risposta",
+        "resolved": "Risolta",
+        "closed": "Chiusa"
+      },
+      "error": "Non è stato possibile inviare la risposta. Riprovi."
+    },
+    "unsubscribe": {
+      "title": "Annulla iscrizione",
+      "body": "Non ricevere più novità e inviti da Luxe Echo a questo indirizzo? Le e-mail sui suoi ordini e appuntamenti continueranno.",
+      "confirm": "Annulla iscrizione",
+      "done": "L'iscrizione è stata annullata. I messaggi già in viaggio potrebbero arrivare ancora per poco.",
+      "invalid": "Questo link non è valido. Può modificare le preferenze nel suo account.",
+      "error": "Qualcosa è andato storto. Riprovi."
+    }
   }
 }

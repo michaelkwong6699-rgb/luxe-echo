@@ -32,7 +32,7 @@ export function SiteHeader() {
           </ul>
         </nav>
         <div className="lg:hidden">
-          <MobileMenu items={[...items, { href: "/journal", label: t("journal") }, { href: "/pages/client-care", label: t("clientCare") }]} menuLabel={t("menu")} closeLabel={t("close")} />
+          <MobileMenu items={[...items, { href: "/journal", label: t("journal") }, { href: "/client-care", label: t("clientCare") }]} menuLabel={t("menu")} closeLabel={t("close")} />
         </div>
 
         <Link href="/" aria-label={t("home")} className="justify-self-center">
@@ -44,7 +44,7 @@ export function SiteHeader() {
             <Link href="/search" className="label-caps link-hair">{t("search")}</Link>
           </li>
           <li className="hidden md:block">
-            <Link href="/pages/client-care" className="label-caps link-hair">{t("clientCare")}</Link>
+            <Link href="/client-care" className="label-caps link-hair">{t("clientCare")}</Link>
           </li>
           <li className="hidden md:block">
             <Link href="/account" className="label-caps link-hair">{t("account")}</Link>

@@ -34,7 +34,7 @@ On staging and production create the first owner from the server, then sign in a
 npm run staff:create -- owner@yourdomain.com owner "Your Name"   # prints a temporary password once
 ```
 
-What is where: **Orders** (queues for review, QC, to ship; timeline; QC photographs per piece and the client's approval; split shipments; refunds through Stripe, PayPal and Mollie, recorded by hand for Infini; price changes before payment), **Products** (details, provenance, 27-point QC checklist, size × colour matrix, images, CSV), **Clients** (search, tags, notes, CSV), **Settings** (payments, admin IP allowlist) and **Staff**. Every change is written to the audit log.
+What is where: **Orders** (queues for review, QC, to ship; timeline; QC photographs per piece and the client's approval; split shipments; refunds through Stripe, PayPal and Mollie, recorded by hand for Infini; price changes before payment), **Products** (details, provenance, 27-point QC checklist, size × colour matrix, images, CSV), **Clients** (search, tags, notes, CSV, and a 360° view: preferences, return rate, RFM, email engagement, tickets, appointments), **Client Care** (tickets from the form, email and WhatsApp; SLA; macros), **Appointments** (calendar, confirm, move, outcome; weekly availability), **Leads** (kanban), **Segments**, **Campaigns** (block editor, test send, schedule, stats) and **Automations**, **Settings** (payments, admin IP allowlist) and **Staff**. Every change is written to the audit log.
 
 `scripts/order-advance.ts` still moves an order from the command line (for scripts and emergencies).
 
@@ -69,6 +69,6 @@ See DESIGN.md §3. Highlights: `src/app/(shop)/[locale]` storefront, `src/app/(a
 | M1 | Scaffold, tokens, UI primitives, layout, i18n, full migration, 40-product seed | ✅ accepted |
 | M2 | Listing, product page, search, bag | ✅ accepted |
 | M3 | Checkout, payments, orders, email, account | ✅ accepted (PSP sandbox runs pending) |
-| M4 | Admin: products, orders, customers, QC photography, settings, staff | awaiting acceptance |
-| M5 | CRM, appointments, automation | — |
+| M4 | Admin: products, orders, customers, QC photography, settings, staff | ✅ accepted |
+| M5 | CRM, Client Care, appointments, automation | awaiting acceptance |
 | M6 | Performance, SEO, security, accessibility, backups, docs | — |

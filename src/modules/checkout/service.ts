@@ -56,7 +56,7 @@ async function nextOrderNumber(tx: Prisma.TransactionClient, now: Date) {
   return formatOrderNumber(now, count + 1);
 }
 
-interface Meta { ip?: string; userAgent?: string | null; customerId?: string | null }
+interface Meta { ip?: string; userAgent?: string | null; customerId?: string | null; source?: string | null }
 
 /** Creates the order (stock reserved, prices locked) and a hosted payment session. Idempotent per key. */
 export async function placeOrder(cartToken: string | undefined, input: CheckoutInput, idempotencyKey: string, meta: Meta) {
@@ -79,7 +79,7 @@ export async function placeOrder(cartToken: string | undefined, input: CheckoutI
   const risk = scoreRisk({ email: input.email, shippingCountry: input.shipping.country, billingCountry: billing.country, usdTotalMinor: quote.usdTotalMinor, isReturningCustomer: priorPaid > 0, recentFailedPayments: recentFailures });
 
   // Link to the signed-in client; a guest's order is linked only when no account owns the email (claimed later via a magic link).
-  const customerId = meta.customerId ?? (owner ? (owner.passwordHash || owner.emailVerifiedAt ? null : owner.id) : (await db.customer.create({ data: { email: input.email, firstName: input.shipping.firstName, lastName: input.shipping.lastName, locale: input.locale, currency: input.currency } })).id);
+  const customerId = meta.customerId ?? (owner ? (owner.passwordHash || owner.emailVerifiedAt ? null : owner.id) : (await db.customer.create({ data: { email: input.email, firstName: input.shipping.firstName, lastName: input.shipping.lastName, locale: input.locale, currency: input.currency, source: meta.source ?? null } })).id);
 
   let order;
   for (let attempt = 0; ; attempt++) {
