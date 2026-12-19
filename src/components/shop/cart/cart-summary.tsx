@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { Link } from "@/lib/i18n/navigation";
 import { useShop } from "../shop-provider";
 import { Price } from "../price";
 import { Button } from "@/components/ui/button";
@@ -115,12 +116,13 @@ export function Totals() {
 
 export function CheckoutButton() {
   const t = useTranslations("bag");
+  const { closeCart } = useShop();
   return (
     <div className="pt-6">
-      <Button className="w-full" size="lg" disabled aria-describedby="checkout-soon">
-        {t("checkout")}
+      <Button asChild className="w-full" size="lg">
+        <Link href="/checkout" onClick={closeCart} data-testid="checkout-link">{t("checkout")}</Link>
       </Button>
-      <p id="checkout-soon" className="mt-3 text-center text-[12px] text-ink-60">{t("checkoutSoon")}</p>
+      <p className="mt-3 text-center text-[12px] text-ink-60">{t("secureNote")}</p>
     </div>
   );
 }

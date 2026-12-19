@@ -12,6 +12,23 @@ docker compose up --build
 
 Then open <http://localhost:3000> (redirects to `/en`). Compose starts Postgres 16, Redis 7, Meilisearch, a one-shot `migrate` job (migrations + idempotent seed of 40 products), the web app and the worker. Health: <http://localhost:3000/api/health>.
 
+Compose also starts **Mailpit** (<http://localhost:8025>), which catches every email the shop sends locally. Compose runs with `PAYMENTS_TEST_MODE=true`, which adds a local test payment page (approve / decline / cancel) so the full order flow works without any payment account. Never enable it on staging or production.
+
+### Payments sandbox (Stripe, PayPal, Mollie)
+
+Set `STRIPE_SECRET_KEY` (an `sk_test_…` key) and `STRIPE_WEBHOOK_SECRET` in your shell or `.env` before `docker compose up`, and point a Stripe test webhook (or `stripe listen --forward-to localhost:3000/api/v1/webhooks/stripe`) at `/api/v1/webhooks/stripe`. Checkout then uses hosted Stripe Checkout.
+
+PayPal: set `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET` and `PAYPAL_WEBHOOK_ID` (sandbox app; `PAYPAL_ENV=sandbox`). Mollie: set `MOLLIE_API_KEY` (`test_…`). EU billing addresses prefer Mollie, others Stripe, with PayPal or Stripe as the technical fallback.
+
+### Moving an order along (until the M4 admin)
+
+```bash
+npx tsx scripts/order-advance.ts LE-2612-0001 qc_sent
+npx tsx scripts/order-advance.ts LE-2612-0001 packed
+npx tsx scripts/order-advance.ts LE-2612-0001 shipped --carrier DHL --tracking 1234567890
+npx tsx scripts/order-advance.ts LE-2612-0001 clear-review   # after a manual risk review
+```
+
 ## Develop locally
 
 ```bash
@@ -41,8 +58,8 @@ See DESIGN.md §3. Highlights: `src/app/(shop)/[locale]` storefront, `src/app/(a
 | | Scope | Status |
 |---|---|---|
 | M1 | Scaffold, tokens, UI primitives, layout, i18n, full migration, 40-product seed | ✅ accepted |
-| M2 | Listing, product page, search, bag | ✅ awaiting acceptance |
-| M3 | Checkout, payments, orders, email, account | — |
+| M2 | Listing, product page, search, bag | ✅ accepted |
+| M3 | Checkout, payments, orders, email, account | ✅ awaiting acceptance (Stripe sandbox run pending) |
 | M4 | Admin: products, orders, customers, QC photography | — |
 | M5 | CRM, appointments, automation | — |
 | M6 | Performance, SEO, security, accessibility, backups, docs | — |

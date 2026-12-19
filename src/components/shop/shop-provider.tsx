@@ -35,6 +35,7 @@ interface ShopState {
   addItem: (variantId: string, quantity?: number) => Promise<{ ok: true } | { ok: false; message: string }>;
   updateItem: (itemId: string, quantity: number) => Promise<{ ok: boolean; message?: string }>;
   updateCart: (patch: { giftWrap?: boolean; giftMessage?: string | null; discountCode?: string | null }) => Promise<{ ok: boolean; message?: string }>;
+  clearCart: () => Promise<void>;
 }
 
 const ShopContext = createContext<ShopState | null>(null);
@@ -83,6 +84,11 @@ export function ShopProvider({ rates, children }: { rates: Rates; children: Reac
     return r.ok ? { ok: true } : { ok: false, message: r.message };
   }, []);
 
+  const clearCart = useCallback<ShopState["clearCart"]>(async () => {
+    const r = await call("/api/v1/cart", { method: "DELETE" });
+    if (r.ok) setCart(r.cart);
+  }, []);
+
   const value = useMemo<ShopState>(
     () => ({
       currency,
@@ -97,8 +103,9 @@ export function ShopProvider({ rates, children }: { rates: Rates; children: Reac
       addItem,
       updateItem,
       updateCart,
+      clearCart,
     }),
-    [currency, rates, cart, cartReady, cartOpen, addItem, updateItem, updateCart],
+    [currency, rates, cart, cartReady, cartOpen, addItem, updateItem, updateCart, clearCart],
   );
 
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;

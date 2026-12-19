@@ -140,12 +140,12 @@ test.describe("product and bag", () => {
     await expect(page.getByText("Your bag is empty.")).toBeVisible();
   });
 
-  test("checkout stays closed until payments ship", async ({ page }) => {
+  test("the bag drawer leads to checkout", async ({ page }) => {
     await open(page, "/en/products/coda-clutch");
     await page.getByTestId("add-to-bag").click();
-    const drawer = page.getByTestId("bag-drawer");
-    await expect(drawer.getByRole("button", { name: "Proceed to Checkout" })).toBeDisabled();
-    await expect(drawer).toContainText("Secure checkout opens in the next release.");
+    await page.getByTestId("bag-drawer").getByTestId("checkout-link").click();
+    await expect(page).toHaveURL(/\/en\/checkout$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Checkout" })).toBeVisible();
   });
 
   test("switching currency re-prices the page", async ({ page }) => {
