@@ -13,7 +13,28 @@ export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 export const KEY_RE = /^[a-z0-9][a-z0-9/_.-]{0,200}$/i;
 
 export type ImageType = "image/jpeg" | "image/png" | "image/webp";
-export const EXT: Record<ImageType, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+export type MediaType = ImageType | "video/mp4";
+/** Upload whitelist (DESIGN.md §10): JPEG, PNG, WebP and MP4, at most 20 MB, checked by content. */
+export const EXT: Record<MediaType, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "video/mp4": "mp4" };
+
+const MP4_BRANDS = new Set(["isom", "iso2", "iso4", "iso5", "iso6", "mp41", "mp42", "avc1", "dash", "M4V "]);
+
+/** Detects an MP4 by its ftyp box and reads the first video track's size from a tkhd box when present. */
+export function inspectVideo(buf: Buffer): { type: "video/mp4"; width: number; height: number } | null {
+  if (buf.length < 16 || buf.toString("ascii", 4, 8) !== "ftyp" || !MP4_BRANDS.has(buf.toString("ascii", 8, 12))) return null;
+  let at = buf.indexOf("tkhd");
+  while (at > 3) {
+    const size = buf.readUInt32BE(at - 4);
+    const start = at - 4;
+    if (size >= 92 && start + size <= buf.length) {
+      const width = buf.readUInt32BE(start + size - 8) >>> 16;
+      const height = buf.readUInt32BE(start + size - 4) >>> 16;
+      if (width && height) return { type: "video/mp4", width, height };
+    }
+    at = buf.indexOf("tkhd", at + 4);
+  }
+  return { type: "video/mp4", width: 1080, height: 1350 };
+}
 
 /** Detects the real type from the bytes (the browser's claim is not trusted) and reads the pixel size. */
 export function inspectImage(buf: Buffer): { type: ImageType; width: number; height: number } | null {

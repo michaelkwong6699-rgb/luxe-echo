@@ -174,7 +174,8 @@
     "related": {
       "label": "TODO_TRANSLATE",
       "title": "TODO_TRANSLATE"
-    }
+    },
+    "vatNote": "Die Preise enthalten die Mehrwertsteuer für die Lieferung nach {country}."
   },
   "footer": {
     "brandLine": "TODO_TRANSLATE",
@@ -196,7 +197,9 @@
     },
     "language": "TODO_TRANSLATE",
     "currency": "TODO_TRANSLATE",
-    "region": "TODO_TRANSLATE"
+    "region": "TODO_TRANSLATE",
+    "deliverTo": "Lieferung nach",
+    "chooseCountry": "Auswählen"
   },
   "common": {
     "loading": "TODO_TRANSLATE",
@@ -276,7 +279,8 @@
     "taxNote": "TODO_TRANSLATE",
     "checkout": "TODO_TRANSLATE",
     "viewBag": "TODO_TRANSLATE",
-    "secureNote": "TODO_TRANSLATE"
+    "secureNote": "TODO_TRANSLATE",
+    "taxNoteVat": "Die Preise enthalten die Mehrwertsteuer für die Lieferung nach {country}."
   },
   "search": {
     "title": "TODO_TRANSLATE",
@@ -391,7 +395,8 @@
     "qcApproved": "Vielen Dank. Sie haben die Fotos freigegeben, Ihr Stück wird nun für den Versand vorbereitet.",
     "qcHelp": "Entspricht etwas nicht Ihren Erwartungen? Antworten Sie auf die E-Mail mit den Fotos, und der Client Care hilft Ihnen, bevor etwas versendet wird.",
     "qcError": "Ihre Freigabe konnte nicht gespeichert werden. Bitte versuchen Sie es gleich noch einmal.",
-    "qcPhotoAlt": "Prüffoto {n} von {title}"
+    "qcPhotoAlt": "Prüffoto {n} von {title}",
+    "vatIncluded": "Enthält MwSt. ({rate})"
   },
   "account": {
     "title": "TODO_TRANSLATE",
@@ -447,10 +452,13 @@
     "marketingPrefBody": "TODO_TRANSLATE",
     "saved": "TODO_TRANSLATE",
     "deleteTitle": "TODO_TRANSLATE",
-    "deleteBody": "TODO_TRANSLATE",
+    "deleteBody": "Dadurch werden Ihre persönlichen Angaben, Adressen, gemerkten Stücke und Nachrichten an Client Care gelöscht. Bestellungen und Rechnungen bewahren wir auf, wie es das Steuerrecht verlangt.",
     "deleteConfirm": "TODO_TRANSLATE",
     "deleteButton": "TODO_TRANSLATE",
-    "error": "TODO_TRANSLATE"
+    "error": "TODO_TRANSLATE",
+    "exportTitle": "Ihre Daten",
+    "exportBody": "Laden Sie eine Kopie aller Daten herunter, die wir über Sie gespeichert haben: Profil, Adressen, Bestellungen, Termine, Nachrichten an Client Care und Einwilligungen.",
+    "exportButton": "Meine Daten herunterladen"
   },
   "care": {
     "title": "Kundenservice",
@@ -553,5 +561,17 @@
       "invalid": "Dieser Link ist ungültig. Sie können Ihre Einstellungen in Ihrem Konto ändern.",
       "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
     }
+  },
+  "pages": {
+    "breadcrumb": "Brotkrumennavigation",
+    "englishOnly": "Diese Seite ist derzeit auf Englisch verfügbar.",
+    "onThisPage": "Auf dieser Seite"
+  },
+  "journal": {
+    "eyebrow": "Journal",
+    "title": "Das Journal",
+    "description": "Notizen aus dem Atelier: Materialien, Handwerk und die Zeit, die gute Dinge brauchen.",
+    "empty": "Die ersten Beiträge entstehen gerade.",
+    "breadcrumb": "Brotkrumennavigation"
   }
 }

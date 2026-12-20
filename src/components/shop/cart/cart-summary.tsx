@@ -4,7 +4,7 @@ import { useId, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/lib/i18n/navigation";
 import { useShop } from "../shop-provider";
-import { Price } from "../price";
+import { Price, usePriceFormat } from "../price";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -40,7 +40,7 @@ export function GiftOptions() {
             placeholder={t("giftMessagePlaceholder")}
             className="mt-2 w-full resize-none border border-line bg-transparent p-3 text-[14px] focus:border-ink focus:outline-none"
           />
-          <p className="text-right text-[11px] text-ink-30">{message.length}/200</p>
+          <p className="text-right text-[11px] text-ink-60">{message.length}/200</p>
         </div>
       )}
     </div>
@@ -89,7 +89,9 @@ export function InviteCode() {
 export function Totals() {
   const t = useTranslations("bag");
   const { cart } = useShop();
+  const { inclVat, countryName } = usePriceFormat();
   return (
+    <>
     <dl className="space-y-3 border-t border-line pt-6 text-[14px]">
       <div className="flex justify-between">
         <dt>{t("subtotal")}</dt>
@@ -109,8 +111,9 @@ export function Totals() {
         <dt>{t("total")}</dt>
         <dd data-testid="bag-total"><Price amount={cart.total} /></dd>
       </div>
-      <p className="pt-1 text-[12px] text-ink-60">{t("taxNote")}</p>
     </dl>
+    <p className="pt-4 text-[12px] text-ink-60" data-testid="bag-tax-note">{inclVat ? t("taxNoteVat", { country: countryName ?? "" }) : t("taxNote")}</p>
+    </>
   );
 }
 

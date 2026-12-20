@@ -25,7 +25,17 @@ export async function parseJson<T>(req: NextRequest, schema: ZodType<T>): Promis
 
 export const clientIp = (req: NextRequest) => req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
 
+/** The request's id (set by the middleware), when called while handling a request. */
+async function currentRequestId(): Promise<string | undefined> {
+  try {
+    const { headers } = await import("next/headers");
+    return (await headers()).get("x-request-id") ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function handleError(err: unknown, context: string) {
-  logger.error(`${context}.failed`, { err: String(err) });
+  void currentRequestId().then((requestId) => logger.error(`${context}.failed`, { err: err instanceof Error ? err : String(err), requestId }));
   return fail(500, "internal", "Something went wrong.");
 }

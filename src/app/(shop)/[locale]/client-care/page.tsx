@@ -4,11 +4,12 @@ import { Link } from "@/lib/i18n/navigation";
 import { buttonVariants } from "@/components/ui/button";
 import { ContactForm } from "@/components/shop/care/contact-form";
 import { BRAND } from "@/lib/brand";
+import { alternates } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "care" });
-  return { title: t("title"), description: t("metaDescription") };
+  return { title: t("title"), description: t("metaDescription"), alternates: alternates(locale, "/client-care") };
 }
 
 export default async function ClientCarePage({ params }: { params: Promise<{ locale: string }> }) {

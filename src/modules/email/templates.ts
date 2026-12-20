@@ -146,6 +146,15 @@ ${items}`;
     };
   },
 
+  paymentAlert(o: { failed: number; total: number; ratePct: number; windowMinutes: number; byProvider: string; url: string }): Rendered {
+    const body = `<p style="margin:0">${o.failed} of ${o.total} payment attempts failed in the last ${o.windowMinutes} minutes (${o.ratePct}%).</p><p>By provider: ${esc(o.byProvider)}.</p><p>Check the providers' status pages and the error log. Issuer and risk declines are normal in small numbers; a sudden rise usually means a technical fault.</p>`;
+    return {
+      subject: `Payment alert: ${o.ratePct}% of payments failing`,
+      html: layout({ preheader: "Payments are failing more often than usual.", heading: "Payments are failing more often than usual.", body, cta: { label: "Open orders", url: o.url } }),
+      text: `${o.failed} of ${o.total} payment attempts failed in the last ${o.windowMinutes} minutes (${o.ratePct}%). By provider: ${o.byProvider}.\n${o.url}`,
+    };
+  },
+
   appointmentRequested(o: { name: string; when: string; topic: string; url: string }): Rendered {
     const body = `<p style="margin:0">${greet(o.name)}</p><p>Thank you for asking for an appointment with Client Care on <strong>${esc(o.when)}</strong> (${esc(o.topic)}).</p><p>A member of the team will confirm it shortly and send you a calendar invitation with the link for the video call.</p>`;
     return {

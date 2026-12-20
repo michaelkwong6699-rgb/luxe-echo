@@ -4,10 +4,12 @@ import { useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useBotCheck } from "@/components/shop/bot-check";
 
 export function ContactForm() {
   const t = useTranslations("care.form");
   const locale = useLocale();
+  const bot = useBotCheck("contact");
   const [state, setState] = useState<"idle" | "sending" | "error" | "limited">("idle");
   const [ref, setRef] = useState<string | null>(null);
 
@@ -16,8 +18,9 @@ export function ContactForm() {
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     setState("sending");
     try {
-      const res = await fetch("/api/v1/client-care/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, locale }) });
+      const res = await fetch("/api/v1/client-care/contact", { method: "POST", headers: { "Content-Type": "application/json", ...(await bot.headers()) }, body: JSON.stringify({ ...f, locale }) });
       const json = await res.json().catch(() => ({}));
+      bot.reset();
       if (res.ok) return setRef(json.data.ref);
       setState(res.status === 429 ? "limited" : "error");
     } catch {
@@ -39,6 +42,7 @@ export function ContactForm() {
       <label className={field}>{t("message")}
         <textarea name="message" required minLength={5} maxLength={5000} rows={6} className="mt-3 w-full rounded-none border border-current/40 bg-transparent p-3 text-[15px] normal-case tracking-normal text-ink focus:border-current focus:outline-none" />
       </label>
+      {bot.widget}
       <div className="mt-8 flex flex-wrap items-center gap-6">
         <Button type="submit" disabled={state === "sending"} data-testid="care-submit">{state === "sending" ? t("sending") : t("submit")}</Button>
         {(state === "error" || state === "limited") && <p role="alert" className="text-[13px] text-danger">{state === "limited" ? t("rateLimited") : t("error")}</p>}

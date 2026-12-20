@@ -104,7 +104,28 @@ services:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
 
+  # Daily database backup (pg_dump custom format + manifest) at BACKUP_AT UTC, kept BACKUP_RETENTION_DAYS.
+  # Restore drill: docker compose run --rm backup /app/restore-drill.mjs
+  backup:
+    build: { context: ., dockerfile: Dockerfile.backup }
+    image: luxe-echo-backup:dev
+    profiles: [ops]
+    environment:
+      DATABASE_URL: postgresql://luxe:luxe@postgres:5432/luxe_echo
+      BACKUP_AT: ${BACKUP_AT:-02:30}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+      BACKUP_BUCKET: ${BACKUP_BUCKET:-}
+      BACKUP_PREFIX: ${BACKUP_PREFIX:-db/}
+      R2_ACCOUNT_ID: ${R2_ACCOUNT_ID:-}
+      BACKUP_R2_ACCESS_KEY_ID: ${BACKUP_R2_ACCESS_KEY_ID:-}
+      BACKUP_R2_SECRET_ACCESS_KEY: ${BACKUP_R2_SECRET_ACCESS_KEY:-}
+    volumes: [backups:/backups]
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: unless-stopped
+
 volumes:
   pgdata:
   meilidata:
   mediadata:
+  backups:

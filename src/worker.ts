@@ -18,6 +18,8 @@ import { recalcDynamicSegments } from "./modules/crm/segments";
 import { escalateOverdueTickets } from "./modules/crm/tickets";
 import { sendAppointmentReminders } from "./modules/crm/appointments";
 import { executeRun, runDueAutomations } from "./modules/crm/automations";
+import { applyRetention } from "./modules/customers/privacy";
+import { checkPaymentHealth } from "./modules/payments/health";
 
 assertSafeRuntime();
 
@@ -30,12 +32,17 @@ const MAINTENANCE: Record<string, (job: Job) => Promise<number | string>> = {
   "ticket-escalation": () => escalateOverdueTickets(),
   "automation-sweep": () => runDueAutomations(),
   "automation-run": (job) => executeRun((job.data as { runId: string }).runId),
+  async "payment-health"() {
+    const r = await checkPaymentHealth();
+    return `payments ${r.failed}/${r.total} failed${r.alert ? " (alert)" : ""}`;
+  },
   async "crm-daily"() {
     const changed = await recalcRfm();
     const segments = await recalcDynamicSegments();
     const reviews = await reviewRequests();
     const aftercare = await aftercareReminders();
-    return `rfm ${changed}, segments ${segments}, review requests ${reviews}, aftercare ${aftercare}`;
+    const retained = await applyRetention();
+    return `rfm ${changed}, segments ${segments}, review requests ${reviews}, aftercare ${aftercare}, tickets past retention ${retained}`;
   },
 };
 
@@ -47,6 +54,7 @@ const SCHEDULES: [string, { every: number } | { pattern: string; tz: string }][]
   ["appointment-reminders", { every: 15 * 60_000 }],
   ["ticket-escalation", { every: 5 * 60_000 }],
   ["automation-sweep", { every: 5 * 60_000 }],
+  ["payment-health", { every: 15 * 60_000 }],
   ["crm-daily", { pattern: "0 3 * * *", tz: "UTC" }],
 ];
 

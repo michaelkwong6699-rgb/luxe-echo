@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { EXT, MAX_UPLOAD_BYTES, inspectImage, putObject } from "@/lib/storage";
+import { EXT, MAX_UPLOAD_BYTES, inspectImage, inspectVideo, putObject } from "@/lib/storage";
 import { audit } from "../staff/audit";
 import { CatalogAdminError, catalogChanged, type Actor } from "./admin";
 
@@ -15,9 +15,18 @@ export async function readImageUpload(file: File) {
   return { buf, ...info };
 }
 
-/** Stores an image and records it as a media asset. */
-export async function storeImage(prefix: string, file: File, alt: string) {
-  const img = await readImageUpload(file);
+/** Product media may also be a short MP4 film (DESIGN.md §10 upload whitelist). */
+export async function readMediaUpload(file: File) {
+  if (file.size > MAX_UPLOAD_BYTES) throw new CatalogAdminError("too_large", `${file.name} is larger than 20 MB.`, 413);
+  const buf = Buffer.from(await file.arrayBuffer());
+  const info = inspectImage(buf) ?? inspectVideo(buf);
+  if (!info || !info.width || !info.height) throw new CatalogAdminError("unsupported", `${file.name} is not a JPEG, PNG, WebP image or an MP4 film.`, 415);
+  return { buf, ...info };
+}
+
+/** Stores an image (or, for product media, an MP4 film) and records it as a media asset. */
+export async function storeImage(prefix: string, file: File, alt: string, opts: { allowVideo?: boolean } = {}) {
+  const img = opts.allowVideo ? await readMediaUpload(file) : await readImageUpload(file);
   const key = `${prefix}/${randomUUID()}.${EXT[img.type]}`;
   const { url } = await putObject(key, img.buf, img.type);
   return db.mediaAsset.create({ data: { key, url, width: img.width, height: img.height, alt: { en: alt }, mimeType: img.type, sizeBytes: img.buf.length } });
@@ -28,7 +37,7 @@ export async function addProductMedia(productId: string, files: File[], actor: A
   const added: string[] = [];
   let position = product.media.length;
   for (const f of files) {
-    const asset = await storeImage(`products/${product.slug}`, f, product.title);
+    const asset = await storeImage(`products/${product.slug}`, f, product.title, { allowVideo: true });
     await db.productMedia.create({ data: { productId, mediaId: asset.id, role: position === 0 ? "primary" : "gallery", position: position++ } });
     added.push(asset.key);
   }

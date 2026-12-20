@@ -3,7 +3,7 @@ import QRCode from "qrcode";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { rateLimit } from "@/lib/security/rate-limit";
-import { hashPassword, newToken, sha256, verifyPassword } from "../auth/crypto";
+import { DUMMY_HASH, hashPassword, needsRehash, newToken, sha256, verifyPassword } from "../auth/crypto";
 import { readSetting, SETTING_KEYS } from "../settings/service";
 import { audit } from "./audit";
 import { ipAllowed } from "./ip";
@@ -16,7 +16,6 @@ import { newTotpSecret, otpauthUrl, verifyTotp } from "./totp";
 export const IDLE_MINUTES = 15;
 export const MAX_SESSION_HOURS = 12;
 const MFA_TOKEN_MINUTES = 10;
-const DUMMY_HASH = "scrypt$32768$8$1$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 
 export class StaffAuthError extends Error {
   constructor(public code: "invalid_credentials" | "rate_limited" | "ip_blocked" | "invalid_code" | "expired", message: string, public status = 401) {
@@ -49,6 +48,7 @@ export async function startStaffLogin(email: string, password: string, meta: { i
     await audit({ actorId: staff?.id ?? null, action: "staff.login_failed", entity: "staff", entityId: staff?.id, diff: { email: e }, ip: meta.ip });
     throw new StaffAuthError("invalid_credentials", "Email or password is incorrect.");
   }
+  if (needsRehash(staff.passwordHash)) await db.staffUser.update({ where: { id: staff.id }, data: { passwordHash: await hashPassword(password) } });
   const token = newToken();
   await db.authToken.create({ data: { email: e, purpose: "staff_mfa", tokenHash: sha256(token), data: { staffId: staff.id }, expiresAt: new Date(Date.now() + MFA_TOKEN_MINUTES * 60_000) } });
   return { token, step: staff.twoFactorEnabledAt ? ("verify" as const) : ("enroll" as const) };

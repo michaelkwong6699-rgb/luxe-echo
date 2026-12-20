@@ -15,8 +15,10 @@ test.describe("homepage", () => {
     await expect(items).toHaveCount(8);
     await expect(items.first()).toContainText("$");
     const firstImg = items.first().locator("img").first();
+    // Below the fold the images load lazily, once scrolled near.
+    await firstImg.scrollIntoViewIfNeeded();
     await expect(firstImg).toBeVisible();
-    expect(await firstImg.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await expect.poll(() => firstImg.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   });
 
   test("renders the atelier story and passes the brand originality rules", async ({ page }) => {

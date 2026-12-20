@@ -2,17 +2,22 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/lib/i18n/navigation";
-import { routing } from "@/lib/i18n/routing";
 import { BRAND } from "@/lib/brand";
 import { getProduct, getRelated } from "@/modules/catalog/service";
 import { ProductExperience } from "@/components/shop/product/product-experience";
 import { ProductCard } from "@/components/shop/product-card";
 import { MediaImage } from "@/components/shop/media-image";
 import { SectionHeading } from "@/components/shop/section-heading";
+import { absoluteUrl, alternates, jsonLd } from "@/lib/seo";
 
+// ISR (DESIGN.md §10): rendered on first visit, cached for 300 s, refreshed at once when the catalogue changes
+// (revalidateCatalogPages). An empty list means nothing is built ahead of time; the page reads no request data.
 export const revalidate = 300;
+export async function generateStaticParams() {
+  return [];
+}
 
-type Props = { params: Promise<{ locale: string; slug: string }>; searchParams: Promise<{ colour?: string }> };
+type Props = { params: Promise<{ locale: string; slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -22,11 +27,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${p.title} — ${p.subtitle ?? p.category.name}`,
     description: p.seoDescription ?? p.description.slice(0, 155),
-    alternates: {
-      canonical: `/${locale}/products/${slug}`,
-      languages: Object.fromEntries(routing.locales.map((l) => [l, `/${l}/products/${slug}`])),
-    },
-    openGraph: { title: p.title, description: p.seoDescription ?? undefined, images: image ? [{ url: image.url }] : undefined },
+    alternates: alternates(locale, `/products/${slug}`),
+    openGraph: { title: p.title, description: p.seoDescription ?? undefined, images: image ? [{ url: absoluteUrl(image.url) }] : undefined },
   };
 }
 
@@ -42,15 +44,15 @@ function Accordion({ title, children, open }: { title: string; children: React.R
   );
 }
 
-export default async function ProductPage({ params, searchParams }: Props) {
+export default async function ProductPage({ params }: Props) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-  const [product, t, { colour }] = await Promise.all([getProduct(slug, locale), getTranslations("product"), searchParams]);
+  const [product, t] = await Promise.all([getProduct(slug, locale), getTranslations("product")]);
   if (!product) notFound();
   const related = await getRelated(product.id, product.category.slug, locale);
 
   const url = `${BRAND.siteUrl}/${locale}/products/${product.slug}`;
-  const jsonLd = [
+  const ld = [
     {
       "@context": "https://schema.org",
       "@type": "Product",
@@ -59,7 +61,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
       sku: product.variants[0]?.sku,
       brand: { "@type": "Brand", name: BRAND.name },
       material: product.material ?? undefined,
-      image: Object.values(product.imagesByColour).flat().slice(0, 4).map((i) => `${BRAND.siteUrl}${i.url}`),
+      image: Object.values(product.imagesByColour).flat().slice(0, 4).map((i) => absoluteUrl(i.url)),
       offers: product.variants.map((v) => ({
         "@type": "Offer",
         sku: v.sku,
@@ -93,7 +95,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
       <div className="container-luxe pt-8 md:pt-12">
         <nav aria-label={t("breadcrumb")} className="label-caps mb-8 text-ink-60">
           <Link href="/" className="link-hair">{BRAND.name}</Link>
@@ -102,7 +104,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
           <span aria-hidden className="mx-3">/</span>
           <span aria-current="page">{product.title}</span>
         </nav>
-        <ProductExperience product={product} initialColour={colour} />
+        <ProductExperience product={product} />
       </div>
 
       <section className="container-luxe mt-24 grid gap-16 md:mt-36 lg:grid-cols-12" aria-label={t("details")}>
@@ -156,7 +158,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
                   <p className="mt-3 text-ink-60">{r.body}</p>
                   <p className="mt-5 text-[13px]">
                     {r.author}
-                    {r.verified && <span className="label-caps ml-3 text-[10px] text-ink-30">{t("reviews.verified")}</span>}
+                    {r.verified && <span className="label-caps ml-3 text-[10px] text-ink-60">{t("reviews.verified")}</span>}
                   </p>
                 </div>
                 {r.photo && (

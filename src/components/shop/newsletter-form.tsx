@@ -5,12 +5,14 @@ import { useLocale, useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useBotCheck } from "@/components/shop/bot-check";
 
 type State = "idle" | "submitting" | "success" | "error";
 
 export function NewsletterForm({ className }: { className?: string }) {
   const t = useTranslations("home.newsletter");
   const locale = useLocale();
+  const bot = useBotCheck("newsletter");
   const id = useId();
   const [state, setState] = useState<State>("idle");
 
@@ -21,9 +23,10 @@ export function NewsletterForm({ className }: { className?: string }) {
     try {
       const res = await fetch("/api/v1/newsletter", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(await bot.headers()) },
         body: JSON.stringify({ email, locale }),
       });
+        bot.reset();
       setState(res.ok ? "success" : "error");
     } catch {
       setState("error");
@@ -54,6 +57,7 @@ export function NewsletterForm({ className }: { className?: string }) {
           aria-invalid={state === "error"}
           aria-describedby={`${id}-help`}
         />
+        {bot.widget}
         <Button type="submit" variant="outline-inverse" disabled={state === "submitting"}>
           {state === "submitting" ? t("submitting") : t("submit")}
         </Button>

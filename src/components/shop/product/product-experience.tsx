@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import type { ProductDetailDTO, VariantDTO } from "@/modules/catalog/types";
 import { hasSizeGuide } from "@/modules/catalog/size-guide";
@@ -8,20 +8,26 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/lib/i18n/navigation";
 import { MediaImage } from "../media-image";
-import { Price } from "../price";
+import { Price, usePriceFormat } from "../price";
 import { useShop } from "../shop-provider";
 import { SizeGuide } from "./size-guide";
 import { cn } from "@/lib/utils";
+import { useBotCheck } from "@/components/shop/bot-check";
 
 const MEASURE_KEYS = ["width", "height", "depth", "chest", "length", "shoulder", "insoleLength"] as const;
 
-export function ProductExperience({ product, initialColour }: { product: ProductDetailDTO; initialColour?: string }) {
+export function ProductExperience({ product }: { product: ProductDetailDTO }) {
   const t = useTranslations("product");
   const { addItem } = useShop();
+  const { inclVat, countryName } = usePriceFormat();
+  const bot = useBotCheck("restock");
   const firstAvailable = product.variants.find((v) => v.stock > 0) ?? product.variants[0]!;
-  const [colour, setColour] = useState<string>(
-    initialColour && product.colours.some((c) => c.name === initialColour) ? initialColour : (firstAvailable.color ?? product.colours[0]?.name ?? ""),
-  );
+  const [colour, setColour] = useState<string>(firstAvailable.color ?? product.colours[0]?.name ?? "");
+  // The page is cached (ISR), so a colour named in the link (?colour=, e.g. from the bag) is applied after hydration.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("colour");
+    if (wanted && product.colours.some((c) => c.name === wanted)) setColour(wanted);
+  }, [product.colours]);
   const [size, setSize] = useState<string | null>(product.sizes.length ? null : null);
   const [status, setStatus] = useState<{ kind: "idle" | "busy" | "error" | "notified"; message?: string }>({ kind: "idle" });
 
@@ -52,7 +58,8 @@ export function ProductExperience({ product, initialColour }: { product: Product
     e.preventDefault();
     if (!variant) return;
     const email = new FormData(e.currentTarget).get("email");
-    const res = await fetch("/api/v1/restock-alerts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, variantId: variant.id }) });
+    const res = await fetch("/api/v1/restock-alerts", { method: "POST", headers: { "Content-Type": "application/json", ...(await bot.headers()) }, body: JSON.stringify({ email, variantId: variant.id }) });
+    bot.reset();
     setStatus(res.ok ? { kind: "notified" } : { kind: "error", message: t("notifyError") });
   }
 
@@ -62,11 +69,15 @@ export function ProductExperience({ product, initialColour }: { product: Product
     <div className="grid gap-10 lg:grid-cols-12 lg:gap-0">
       {/* Gallery: horizontal snap on mobile, vertical stack on desktop */}
       <div className="min-w-0 lg:col-span-7">
-        <ul className="no-scrollbar -mx-[var(--gutter)] flex snap-x snap-mandatory gap-2 overflow-x-auto px-[var(--gutter)] scroll-px-[var(--gutter)] lg:mx-0 lg:grid lg:grid-cols-2 lg:gap-2 lg:overflow-visible lg:px-0" aria-label={t("gallery")}>
+        <ul tabIndex={0} className="no-scrollbar -mx-[var(--gutter)] flex snap-x snap-mandatory gap-2 overflow-x-auto px-[var(--gutter)] scroll-px-[var(--gutter)] lg:mx-0 lg:grid lg:grid-cols-2 lg:gap-2 lg:overflow-visible lg:px-0" aria-label={t("gallery")}>
           {images.map((img, i) => (
             <li key={img.url} className={cn("w-[86vw] shrink-0 snap-start bg-bone sm:w-[60vw] lg:w-auto", i === 0 && "lg:col-span-2")}>
               <div className={img.role === "detail" ? "aspect-square" : "aspect-[4/5]"}>
-                <MediaImage src={img.url} alt={img.alt} width={img.width} height={img.height} priority={i === 0} sizes="(min-width: 1024px) 58vw, 86vw" />
+                {img.mimeType === "video/mp4" ? (
+                  <video src={img.url} aria-label={img.alt} controls muted playsInline loop preload="metadata" className="h-full w-full object-cover" />
+                ) : (
+                  <MediaImage src={img.url} alt={img.alt} width={img.width} height={img.height} priority={i === 0} sizes="(min-width: 1024px) 58vw, 86vw" />
+                )}
               </div>
             </li>
           ))}
@@ -81,7 +92,7 @@ export function ProductExperience({ product, initialColour }: { product: Product
           <h1 className="display mt-4 text-[44px] md:text-[56px]">{product.title}</h1>
           {product.subtitle && <p className="mt-2 text-ink-60">{product.subtitle}</p>}
           <p className="mt-6 text-[17px]" data-testid="product-price"><Price amount={price} /></p>
-          <p className="mt-1 text-[12px] text-ink-60">{t("dutiesNote")}</p>
+          <p className="mt-1 text-[12px] text-ink-60" data-testid="product-tax-note">{inclVat ? t("vatNote", { country: countryName ?? "" }) : t("dutiesNote")}</p>
 
           <fieldset className="mt-10">
             <legend className="label-caps">
@@ -149,6 +160,7 @@ export function ProductExperience({ product, initialColour }: { product: Product
                   <p className="text-[14px]">{t("soldOutBody")}</p>
                   <label htmlFor="notify-email" className="sr-only">{t("emailLabel")}</label>
                   <Input id="notify-email" name="email" type="email" required placeholder={t("emailLabel")} autoComplete="email" />
+                  {bot.widget}
                   <Button type="submit" variant="outline" className="w-full" size="lg">{t("notifyMe")}</Button>
                 </form>
               )
@@ -166,15 +178,17 @@ export function ProductExperience({ product, initialColour }: { product: Product
           </div>
 
           {variant && (
-            <dl className="mt-10 grid grid-cols-3 gap-y-3 border-t border-line pt-6 text-[13px]" aria-label={t("measurements")}>
-              <dt className="label-caps col-span-3 text-ink-60">{t("measurements")}</dt>
+            <div className="mt-10 border-t border-line pt-6 text-[13px]">
+              <p className="label-caps mb-3 text-ink-60">{t("measurements")}</p>
+              <dl className="grid grid-cols-3 gap-y-3" aria-label={t("measurements")}>
               {MEASURE_KEYS.filter((k) => variant.measurements[k] !== undefined).map((k) => (
                 <div key={k} className="flex flex-col">
                   <dt className="text-ink-60">{t(`measure.${k}`)}</dt>
                   <dd className="tabular">{String(variant.measurements[k])} {String(variant.measurements.unit ?? "")}</dd>
                 </div>
               ))}
-            </dl>
+              </dl>
+            </div>
           )}
         </div>
       </div>

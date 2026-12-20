@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
   const ip = clientIp(req);
   const parsed = await parseJson(req, loginSchema);
   if ("error" in parsed) return parsed.error;
-  if (!(await rateLimit(`login:${ip ?? "unknown"}`, 20, 900)) || !(await rateLimit(`login-email:${parsed.data.email}`, 8, 900))) {
+  if (!(await rateLimit(`login:${ip ?? "unknown"}`, 20, 900)) || !(await rateLimit(`login-email:${parsed.data.email}`, 5, 900))) {
     return fail(429, "rate_limited", "Too many attempts. Please wait 15 minutes or use a sign-in link.");
   }
   try {

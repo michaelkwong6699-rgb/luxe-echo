@@ -5,8 +5,11 @@ import { registerSchema } from "@/modules/auth/schema";
 import { AuthError, register } from "@/modules/auth/service";
 import { createSession, writeSessionCookie } from "@/modules/auth/session";
 import { readSource } from "@/lib/http/source";
+import { requireHuman } from "@/lib/security/turnstile";
 
 export async function POST(req: NextRequest) {
+  const bot = await requireHuman(req);
+  if (bot) return bot;
   const ip = clientIp(req);
   if (!(await rateLimit(`register:${ip ?? "unknown"}`, 5, 3600))) return fail(429, "rate_limited", "Too many attempts. Please try again later.");
   const parsed = await parseJson(req, registerSchema);

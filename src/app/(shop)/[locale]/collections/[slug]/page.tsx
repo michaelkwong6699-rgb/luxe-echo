@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/lib/i18n/navigation";
-import { routing } from "@/lib/i18n/routing";
 import { BRAND } from "@/lib/brand";
 import { getListing } from "@/modules/catalog/service";
 import { listingUrl, type ListingQuery } from "@/modules/catalog/listing";
@@ -9,6 +8,7 @@ import { ProductCard } from "@/components/shop/product-card";
 import { FilterPanel } from "@/components/shop/listing/filter-panel";
 import { SortSelect } from "@/components/shop/listing/sort-select";
 import { Button } from "@/components/ui/button";
+import { alternates, jsonLd } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>;
@@ -22,10 +22,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   return {
     title: scope.title,
     description: scope.description ?? t("metaDescription", { title: scope.title }),
-    alternates: {
-      canonical: `/${locale}/collections/${slug}`,
-      languages: Object.fromEntries(routing.locales.map((l) => [l, `/${l}/collections/${slug}`])),
-    },
+    alternates: alternates(locale, `/collections/${slug}`),
   };
 }
 
@@ -56,7 +53,7 @@ export default async function CollectionPage({ params, searchParams }: Props) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbLd) }} />
       <header className="container-luxe pb-12 pt-16 md:pb-16 md:pt-24">
         <nav aria-label={t("breadcrumb")} className="label-caps text-ink-60">
           <Link href="/" className="link-hair">{BRAND.name}</Link>
@@ -77,7 +74,8 @@ export default async function CollectionPage({ params, searchParams }: Props) {
         </div>
       </div>
 
-      <section className="container-luxe pb-24 pt-10 md:pb-36" aria-label={t("results")}>
+      <section className="container-luxe pb-24 pt-10 md:pb-36" aria-labelledby="results-heading">
+        <h2 id="results-heading" className="sr-only">{t("results")}</h2>
         {chips.length > 0 && (
           <ul className="mb-10 flex flex-wrap items-center gap-3">
             {chips.map((c) => (

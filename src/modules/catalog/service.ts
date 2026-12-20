@@ -134,6 +134,7 @@ export async function getProduct(slug: string, locale: string): Promise<ProductD
       const key = m.color ?? colours[0]?.name ?? "default";
       (imagesByColour[key] ??= []).push({
         url: m.media.url,
+        ...(m.media.mimeType === "video/mp4" && { mimeType: m.media.mimeType }),
         alt: altText(m.media.alt, locale, p.title),
         width: m.media.width,
         height: m.media.height,

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Dl, PageHeader, Panel, Pill, StatusPill, Table } from "@/components/admin/ui";
 import { CustomerForm } from "@/components/admin/customers/customer-form";
+import { PrivacyPanel } from "@/components/admin/customers/privacy-panel";
 import { formatMoney } from "@/lib/currency";
 import { can } from "@/lib/rbac";
 import { getCustomerForAdmin } from "@/modules/customers/admin";
@@ -118,6 +119,11 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
               {!c.addresses.length && <li className="text-ink-60">None saved.</li>}
             </ul>
           </Panel>
+          {can(staff.role, "privacy") && (
+            <Panel title="Privacy requests">
+              <PrivacyPanel id={c.id} email={c.email} erased={c.email.endsWith("@invalid.luxeecho")} />
+            </Panel>
+          )}
         </aside>
       </div>
     </div>

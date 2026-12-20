@@ -9,7 +9,9 @@ import { SiteHeader } from "@/components/shop/site-header";
 import { SiteFooter } from "@/components/shop/site-footer";
 import { ShopProvider } from "@/components/shop/shop-provider";
 import { CartDrawer } from "@/components/shop/cart/cart-drawer";
+import { ErrorListener } from "@/components/error-listener";
 import { getRates } from "@/modules/catalog/service";
+import { turnstileEnabled } from "@/lib/security/turnstile";
 import "../../globals.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -19,10 +21,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     metadataBase: new URL(BRAND.siteUrl),
     title: { default: t("title"), template: `%s | ${BRAND.name}` },
     description: t("description"),
-    alternates: {
-      canonical: `/${locale}`,
-      languages: Object.fromEntries(routing.locales.map((l) => [l, `/${l}`])),
-    },
     openGraph: { siteName: BRAND.name, type: "website", locale },
     icons: { icon: "/favicon.svg" },
   };
@@ -40,11 +38,12 @@ export default async function ShopLayout({ children, params }: { children: React
     <html lang={locale}>
       <body>
         <NextIntlClientProvider>
-          <ShopProvider rates={rates}>
+          <ShopProvider rates={rates} turnstileSiteKey={turnstileEnabled() ? process.env.TURNSTILE_SITE_KEY! : null}>
             <SiteHeader />
             <main id="main">{children}</main>
             <SiteFooter />
             <CartDrawer />
+            <ErrorListener />
           </ShopProvider>
         </NextIntlClientProvider>
       </body>

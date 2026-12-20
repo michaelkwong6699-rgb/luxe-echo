@@ -33,7 +33,7 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
       {reached >= 0 && (
         <ol className="mt-12 grid grid-cols-3 gap-y-6 border-t border-line pt-8 md:grid-cols-6" aria-label={t("timeline")}>
           {TIMELINE.map((s, i) => (
-            <li key={s} className={cn("text-[13px]", i <= reached ? "text-ink" : "text-ink-30")} aria-current={i === reached ? "step" : undefined}>
+            <li key={s} className={cn("text-[13px]", i <= reached ? "text-ink" : "text-ink-60")} aria-current={i === reached ? "step" : undefined}>
               <span className={cn("mb-3 block h-px", i <= reached ? "bg-ink" : "bg-line")} />
               {t(`status.${s}`)}
             </li>

@@ -45,7 +45,8 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
     : customer?.firstName ? { firstName: customer.firstName, lastName: customer.lastName ?? "" } : null;
 
   return (
-    <div className="container-luxe pb-24 pt-16 md:pb-36 md:pt-24">
+    // At least a screen tall: the bag loads in the browser, and an empty bag must not pull the footer up into view (CLS).
+    <div className="container-luxe min-h-svh pb-24 pt-16 md:pb-36 md:pt-24">
       <h1 className="display text-[56px] font-light md:text-[80px]">{t("title")}</h1>
       <CheckoutForm countries={countryOptions(locale)} customer={customer ? { email: customer.email } : null} defaultAddress={defaults} />
     </div>
