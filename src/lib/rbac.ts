@@ -3,11 +3,13 @@ export type StaffRole = "owner" | "manager" | "ops" | "support" | "warehouse" | 
 export type Area =
   | "products" | "orders" | "orders.read" | "customers" | "crm" | "tickets"
   | "appointments" | "discounts" | "content" | "media" | "qc" | "shipping"
-  | "staff" | "settings" | "reviews";
+  | "staff" | "settings" | "reviews"
+  /** Data export and erasure requests (GDPR/CCPA). */
+  | "privacy";
 
 const MATRIX: Record<StaffRole, readonly Area[] | "*"> = {
   owner: "*",
-  manager: ["products", "orders", "orders.read", "customers", "crm", "tickets", "appointments", "discounts", "content", "media", "qc", "shipping", "reviews"],
+  manager: ["products", "orders", "orders.read", "customers", "crm", "tickets", "appointments", "discounts", "content", "media", "qc", "shipping", "reviews", "privacy"],
   ops: ["products", "orders", "orders.read"],
   support: ["orders.read", "tickets", "customers", "appointments"],
   warehouse: ["qc", "shipping"],

@@ -3,6 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { CURRENCY_COOKIE, SUPPORTED_CURRENCIES, isCurrency, type CurrencyCode, type Rates } from "@/lib/currency";
 import { EMPTY_CART, type CartDTO } from "@/modules/ordering/types";
+import { COUNTRY_COOKIE, readCountryCookie } from "@/lib/country";
+import type { ShippingCountry } from "@/modules/checkout/regions";
 
 /* ── Currency (client-side so catalogue pages stay cacheable) ─────── */
 
@@ -20,12 +22,25 @@ export function setCurrencyCookie(c: CurrencyCode) {
   listeners.forEach((l) => l());
 }
 
+/* ── Delivery country (EU prices include VAT) ─────────────────────── */
+
+const readCountry = () => readCountryCookie(document.cookie);
+export function setCountryCookie(c: ShippingCountry) {
+  document.cookie = `${COUNTRY_COOKIE}=${c}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+  listeners.forEach((l) => l());
+}
+
 /* ── Context ──────────────────────────────────────────────────────── */
 
 interface ShopState {
   currency: CurrencyCode;
   currencies: readonly CurrencyCode[];
   setCurrency: (c: CurrencyCode) => void;
+  /** Delivery country chosen by the visitor, or null when unknown. */
+  country: ShippingCountry | null;
+  setCountry: (c: ShippingCountry) => void;
+  /** Cloudflare Turnstile site key, or null when bot protection is off. */
+  turnstileSiteKey: string | null;
   rates: Rates;
   cart: CartDTO;
   cartReady: boolean;
@@ -51,8 +66,9 @@ async function call(url: string, init?: RequestInit): Promise<{ ok: true; cart: 
   }
 }
 
-export function ShopProvider({ rates, children }: { rates: Rates; children: ReactNode }) {
+export function ShopProvider({ rates, turnstileSiteKey = null, children }: { rates: Rates; turnstileSiteKey?: string | null; children: ReactNode }) {
   const currency = useSyncExternalStore(subscribe, readCurrency, () => "USD" as CurrencyCode);
+  const country = useSyncExternalStore(subscribe, readCountry, () => null);
   const [cart, setCart] = useState<CartDTO>(EMPTY_CART);
   const [cartReady, setCartReady] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
@@ -94,6 +110,9 @@ export function ShopProvider({ rates, children }: { rates: Rates; children: Reac
       currency,
       currencies: SUPPORTED_CURRENCIES.filter((c) => c === "USD" || rates[c]),
       setCurrency: setCurrencyCookie,
+      country,
+      setCountry: setCountryCookie,
+      turnstileSiteKey,
       rates,
       cart,
       cartReady,
@@ -105,7 +124,7 @@ export function ShopProvider({ rates, children }: { rates: Rates; children: Reac
       updateCart,
       clearCart,
     }),
-    [currency, rates, cart, cartReady, cartOpen, addItem, updateItem, updateCart, clearCart],
+    [currency, country, turnstileSiteKey, rates, cart, cartReady, cartOpen, addItem, updateItem, updateCart, clearCart],
   );
 
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;

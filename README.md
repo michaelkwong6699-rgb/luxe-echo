@@ -56,7 +56,12 @@ npm run lint        # eslint
 npm run lint:brand  # brand originality guard (no replica wording, no other houses)
 npm test            # vitest
 npm run test:e2e    # playwright (needs the app running; E2E_BASE_URL to override)
+npm run preflight -- --live  # go-live check with production variables
 ```
+
+## Operations
+
+Deploying, backups and the restore drill, monitoring and alerts, and the go-live checklist: [docs/operations.md](docs/operations.md).
 
 ## Layout
 
@@ -70,5 +75,5 @@ See DESIGN.md §3. Highlights: `src/app/(shop)/[locale]` storefront, `src/app/(a
 | M2 | Listing, product page, search, bag | ✅ accepted |
 | M3 | Checkout, payments, orders, email, account | ✅ accepted (PSP sandbox runs pending) |
 | M4 | Admin: products, orders, customers, QC photography, settings, staff | ✅ accepted |
-| M5 | CRM, Client Care, appointments, automation | awaiting acceptance |
-| M6 | Performance, SEO, security, accessibility, backups, docs | — |
+| M5 | CRM, Client Care, appointments, automation | ✅ accepted |
+| M6 | Performance, SEO, security, accessibility, backups, docs | awaiting acceptance |

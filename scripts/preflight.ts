@@ -22,6 +22,14 @@ if (env.PAYMENTS_TEST_MODE === "true") errors.push("PAYMENTS_TEST_MODE is true. 
 if (!isPublicSite(env.SITE_URL)) errors.push(`SITE_URL (${env.SITE_URL ?? "unset"}) is not a public https address.`);
 if (!env.APP_SECRET || env.APP_SECRET.length < 32 || env.APP_SECRET.startsWith("change-me")) errors.push("APP_SECRET must be at least 32 random characters.");
 
+// 1b. M6 go-live requirements (DESIGN.md §10): legal identity on every page, bot checks, error reporting, backups.
+for (const k of ["LEGAL_ENTITY_NAME", "LEGAL_ADDRESS", "LEGAL_REPRESENTATIVE", "LEGAL_REGISTRATION", "LEGAL_VAT_ID"]) {
+  if (!env[k]?.trim()) sandbox(`${k} is not set: the Imprint and legal pages show "[to be provided]".`);
+}
+if (!env.TURNSTILE_SITE_KEY || !env.TURNSTILE_SECRET_KEY) sandbox("Turnstile is off (TURNSTILE_SITE_KEY / TURNSTILE_SECRET_KEY): sign-up and contact forms have no bot check.");
+if (!env.SENTRY_DSN) sandbox("SENTRY_DSN is not set: errors are only in the logs and nobody is alerted.");
+if (!env.BACKUP_BUCKET) sandbox("BACKUP_BUCKET is not set: database backups stay on the server only (docs/operations.md).");
+
 // 2. Payment settings parse. Settings saved in the admin take precedence over the environment.
 const fromEnv = loadPaymentSettings(env);
 errors.push(...fromEnv.problems);

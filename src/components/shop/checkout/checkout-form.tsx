@@ -5,7 +5,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/lib/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { formatMoney } from "@/lib/currency";
+import { formatMoney, fromMinor, toMinor } from "@/lib/currency";
+import { isEU, taxMinor, taxRateBp } from "@/modules/checkout/regions";
 import { useShop } from "../shop-provider";
 import { AddressFields, Field, type Country, type FieldErrors } from "./address-fields";
 import { PaymentOptions, usePaymentOptions, useSelectedProvider } from "./payment-options";
@@ -50,8 +51,12 @@ export function CheckoutForm({
 }) {
   const t = useTranslations("checkout");
   const locale = useLocale();
-  const { cart, cartReady, currency } = useShop();
+  const { cart, cartReady, currency, country: shopCountry } = useShop();
   const [country, setCountry] = useState(defaultAddress?.country ?? "");
+  // Offer the delivery country chosen for price display, once it is known on the client.
+  useEffect(() => {
+    if (!country && shopCountry && countries.some((c) => c.code === shopCountry)) setCountry(shopCountry);
+  }, [shopCountry, country, countries]);
   const [billingSame, setBillingSame] = useState(true);
   const [billingCountry, setBillingCountry] = useState("");
   const payCountry = billingSame ? country : billingCountry;
@@ -120,6 +125,10 @@ export function CheckoutForm({
   }
 
   const money = (v: string) => formatMoney(v, quote?.currency ?? currency, locale);
+  // EU: show amounts including VAT; the total is the exact amount charged.
+  const inclVat = !!quote && isEU(country);
+  const gross = (v: string) => (inclVat ? fromMinor(toMinor(v) + taxMinor(toMinor(v), country)) : v);
+  const vatRate = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 }).format(taxRateBp(country) / 10_000);
 
   return (
     <form onSubmit={onSubmit} noValidate className="mt-12 grid gap-16 lg:grid-cols-12" data-testid="checkout-form">
@@ -205,23 +214,24 @@ export function CheckoutForm({
                   <p className="font-display text-[17px] leading-tight">{i.title}</p>
                   <p className="text-ink-60">{[i.color, i.size].filter(Boolean).join(" · ")}{i.quantity > 1 && ` × ${i.quantity}`}</p>
                 </div>
-                <span className="tabular">{quote ? money(quote.lines.find((l) => l.variantId === i.variantId)?.lineTotal ?? "0") : ""}</span>
+                <span className="tabular">{quote ? money(gross(quote.lines.find((l) => l.variantId === i.variantId)?.lineTotal ?? "0")) : ""}</span>
               </li>
             ))}
           </ul>
-          <dl className="space-y-3 pt-6 text-[14px]" data-testid="checkout-summary">
+          <div className="pt-6 text-[14px]" data-testid="checkout-summary">
             {quote ? (
-              <>
-                <div className="flex justify-between"><dt>{t("subtotal")}</dt><dd className="tabular">{money(quote.subtotal)}</dd></div>
-                {quote.discountTotal !== "0.00" && <div className="flex justify-between text-ink-60"><dt>{t("invite")}</dt><dd className="tabular">−{money(quote.discountTotal)}</dd></div>}
+              <dl className="space-y-3">
+                {!inclVat && <div className="flex justify-between"><dt>{t("subtotal")}</dt><dd className="tabular">{money(quote.subtotal)}</dd></div>}
+                {quote.discountTotal !== "0.00" && <div className="flex justify-between text-ink-60"><dt>{t("invite")}</dt><dd className="tabular">−{money(gross(quote.discountTotal))}</dd></div>}
                 <div className="flex justify-between"><dt>{t("delivery")}</dt><dd>{t("deliveryValue")}</dd></div>
-                <div className="flex justify-between"><dt>{t("tax")}</dt><dd className="tabular" data-testid="checkout-tax">{money(quote.taxTotal)}</dd></div>
+                {!inclVat && <div className="flex justify-between"><dt>{t("tax")}</dt><dd className="tabular" data-testid="checkout-tax">{money(quote.taxTotal)}</dd></div>}
                 <div className="flex justify-between border-t border-line pt-4 font-medium"><dt>{t("total")}</dt><dd className="tabular" data-testid="checkout-total">{money(quote.total)}</dd></div>
-              </>
+                {inclVat && <div className="flex justify-between text-[13px] text-ink-60"><dt>{t("vatIncluded", { rate: vatRate })}</dt><dd className="tabular" data-testid="checkout-tax">{money(quote.taxTotal)}</dd></div>}
+              </dl>
             ) : (
               <p className="text-[13px] text-ink-60">{t("chooseCountry")}</p>
             )}
-          </dl>
+          </div>
         </div>
       </aside>
     </form>

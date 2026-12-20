@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inspectImage, signR2Put } from "../storage";
+import { inspectImage, inspectVideo, signR2Put } from "../storage";
 
 const png = (w: number, h: number) => {
   const b = Buffer.alloc(33);
@@ -42,5 +42,32 @@ describe("R2 upload signing (SigV4)", () => {
   it("is deterministic and covers the body", () => {
     expect(signR2Put(base).headers.Authorization).toBe(signR2Put(base).headers.Authorization);
     expect(signR2Put({ ...base, body: Buffer.from("y") }).headers.Authorization).not.toBe(signR2Put(base).headers.Authorization);
+  });
+});
+
+describe("inspectVideo", () => {
+  const box = (type: string, body: Buffer) => {
+    const head = Buffer.alloc(8);
+    head.writeUInt32BE(8 + body.length, 0);
+    head.write(type, 4, "ascii");
+    return Buffer.concat([head, body]);
+  };
+  const tkhd = (w: number, h: number) => {
+    const body = Buffer.alloc(84); // version 0: box of 92 bytes, width and height in the last 8
+    body.writeUInt32BE(w << 16, 76);
+    body.writeUInt32BE(h << 16, 80);
+    return box("tkhd", body);
+  };
+
+  it("accepts an MP4 by its ftyp box and reads the video track size", () => {
+    const ftyp = box("ftyp", Buffer.from("isom\0\0\x02\0isomiso2mp41", "binary"));
+    const audio = tkhd(0, 0);
+    const video = tkhd(1080, 1350);
+    expect(inspectVideo(Buffer.concat([ftyp, box("moov", Buffer.concat([audio, video]))]))).toEqual({ type: "video/mp4", width: 1080, height: 1350 });
+  });
+
+  it("refuses anything else", () => {
+    expect(inspectVideo(Buffer.from("not a video at all, just text"))).toBeNull();
+    expect(inspectVideo(Buffer.concat([Buffer.alloc(4), Buffer.from("ftypqt  ")]))).toBeNull();
   });
 });

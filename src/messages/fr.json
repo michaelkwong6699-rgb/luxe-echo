@@ -174,7 +174,8 @@
     "related": {
       "label": "TODO_TRANSLATE",
       "title": "TODO_TRANSLATE"
-    }
+    },
+    "vatNote": "Les prix incluent la TVA pour une livraison vers : {country}."
   },
   "footer": {
     "brandLine": "TODO_TRANSLATE",
@@ -196,7 +197,9 @@
     },
     "language": "TODO_TRANSLATE",
     "currency": "TODO_TRANSLATE",
-    "region": "TODO_TRANSLATE"
+    "region": "TODO_TRANSLATE",
+    "deliverTo": "Livraison vers",
+    "chooseCountry": "Choisir"
   },
   "common": {
     "loading": "TODO_TRANSLATE",
@@ -276,7 +279,8 @@
     "taxNote": "TODO_TRANSLATE",
     "checkout": "TODO_TRANSLATE",
     "viewBag": "TODO_TRANSLATE",
-    "secureNote": "TODO_TRANSLATE"
+    "secureNote": "TODO_TRANSLATE",
+    "taxNoteVat": "Les prix incluent la TVA pour une livraison vers : {country}."
   },
   "search": {
     "title": "TODO_TRANSLATE",
@@ -391,7 +395,8 @@
     "qcApproved": "Merci. Vous avez approuvé les photographies et votre pièce est en préparation pour l'expédition.",
     "qcHelp": "Quelque chose ne correspond pas à vos attentes ? Répondez à l'e-mail contenant les photographies et le Service Client vous aidera avant tout envoi.",
     "qcError": "Nous n'avons pas pu enregistrer votre approbation. Veuillez réessayer dans un instant.",
-    "qcPhotoAlt": "Photographie d'inspection {n} de {title}"
+    "qcPhotoAlt": "Photographie d'inspection {n} de {title}",
+    "vatIncluded": "Dont TVA ({rate})"
   },
   "account": {
     "title": "TODO_TRANSLATE",
@@ -447,10 +452,13 @@
     "marketingPrefBody": "TODO_TRANSLATE",
     "saved": "TODO_TRANSLATE",
     "deleteTitle": "TODO_TRANSLATE",
-    "deleteBody": "TODO_TRANSLATE",
+    "deleteBody": "Cela supprime vos informations personnelles, vos adresses, vos pièces enregistrées et vos échanges avec Client Care. Les commandes et factures sont conservées, comme l'exige la loi fiscale.",
     "deleteConfirm": "TODO_TRANSLATE",
     "deleteButton": "TODO_TRANSLATE",
-    "error": "TODO_TRANSLATE"
+    "error": "TODO_TRANSLATE",
+    "exportTitle": "Vos données",
+    "exportBody": "Téléchargez une copie de tout ce que nous conservons à votre sujet : profil, adresses, commandes, rendez-vous, échanges avec Client Care et consentements.",
+    "exportButton": "Télécharger mes données"
   },
   "care": {
     "title": "Service client",
@@ -553,5 +561,17 @@
       "invalid": "Ce lien n'est pas valide. Vous pouvez modifier vos préférences dans votre compte.",
       "error": "Une erreur est survenue. Veuillez réessayer."
     }
+  },
+  "pages": {
+    "breadcrumb": "Fil d'Ariane",
+    "englishOnly": "Cette page est actuellement disponible en anglais.",
+    "onThisPage": "Sur cette page"
+  },
+  "journal": {
+    "eyebrow": "Journal",
+    "title": "Le Journal",
+    "description": "Notes de l'atelier : matières, artisans et le temps que prennent les choses.",
+    "empty": "Les premiers textes sont en cours d'écriture.",
+    "breadcrumb": "Fil d'Ariane"
   }
 }

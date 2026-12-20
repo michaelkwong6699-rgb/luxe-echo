@@ -174,7 +174,8 @@
     "related": {
       "label": "TODO_TRANSLATE",
       "title": "TODO_TRANSLATE"
-    }
+    },
+    "vatNote": "Prijzen zijn inclusief btw voor levering naar {country}."
   },
   "footer": {
     "brandLine": "TODO_TRANSLATE",
@@ -196,7 +197,9 @@
     },
     "language": "TODO_TRANSLATE",
     "currency": "TODO_TRANSLATE",
-    "region": "TODO_TRANSLATE"
+    "region": "TODO_TRANSLATE",
+    "deliverTo": "Levering naar",
+    "chooseCountry": "Kies"
   },
   "common": {
     "loading": "TODO_TRANSLATE",
@@ -276,7 +279,8 @@
     "taxNote": "TODO_TRANSLATE",
     "checkout": "TODO_TRANSLATE",
     "viewBag": "TODO_TRANSLATE",
-    "secureNote": "TODO_TRANSLATE"
+    "secureNote": "TODO_TRANSLATE",
+    "taxNoteVat": "Prijzen zijn inclusief btw voor levering naar {country}."
   },
   "search": {
     "title": "TODO_TRANSLATE",
@@ -391,7 +395,8 @@
     "qcApproved": "Dank u. U heeft de foto's goedgekeurd en uw stuk wordt klaargemaakt voor verzending.",
     "qcHelp": "Is iets niet zoals u verwachtte? Beantwoord de e-mail met de foto's en Client Care helpt u voordat er iets wordt verzonden.",
     "qcError": "We konden uw goedkeuring niet opslaan. Probeer het zo meteen opnieuw.",
-    "qcPhotoAlt": "Keuringsfoto {n} van {title}"
+    "qcPhotoAlt": "Keuringsfoto {n} van {title}",
+    "vatIncluded": "Inclusief btw ({rate})"
   },
   "account": {
     "title": "TODO_TRANSLATE",
@@ -447,10 +452,13 @@
     "marketingPrefBody": "TODO_TRANSLATE",
     "saved": "TODO_TRANSLATE",
     "deleteTitle": "TODO_TRANSLATE",
-    "deleteBody": "TODO_TRANSLATE",
+    "deleteBody": "Hiermee worden uw persoonlijke gegevens, adressen, bewaarde stukken en gesprekken met Client Care verwijderd. Bestellingen en facturen bewaren wij, zoals de belastingwet vereist.",
     "deleteConfirm": "TODO_TRANSLATE",
     "deleteButton": "TODO_TRANSLATE",
-    "error": "TODO_TRANSLATE"
+    "error": "TODO_TRANSLATE",
+    "exportTitle": "Uw gegevens",
+    "exportBody": "Download een kopie van alles wat wij over u bewaren: profiel, adressen, bestellingen, afspraken, gesprekken met Client Care en toestemmingen.",
+    "exportButton": "Mijn gegevens downloaden"
   },
   "care": {
     "title": "Klantenservice",
@@ -553,5 +561,17 @@
       "invalid": "Deze link is niet geldig. U kunt uw voorkeuren wijzigen in uw account.",
       "error": "Er ging iets mis. Probeer het opnieuw."
     }
+  },
+  "pages": {
+    "breadcrumb": "Kruimelpad",
+    "englishOnly": "Deze pagina is momenteel in het Engels beschikbaar.",
+    "onThisPage": "Op deze pagina"
+  },
+  "journal": {
+    "eyebrow": "Journal",
+    "title": "Het Journal",
+    "description": "Notities uit het atelier: materialen, makers en de tijd die dingen nodig hebben.",
+    "empty": "De eerste stukken worden geschreven.",
+    "breadcrumb": "Kruimelpad"
   }
 }

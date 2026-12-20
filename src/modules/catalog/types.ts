@@ -26,6 +26,8 @@ export interface ReviewDTO {
 
 export interface ImageDTO {
   url: string;
+  /** "video/mp4" for a product film; images otherwise. */
+  mimeType?: string;
   alt: string;
   width: number;
   height: number;

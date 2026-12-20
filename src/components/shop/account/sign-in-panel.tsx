@@ -6,6 +6,7 @@ import { getPathname } from "@/lib/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { useBotCheck } from "@/components/shop/bot-check";
 
 type Mode = "link" | "password" | "register";
 
@@ -22,6 +23,7 @@ function Row({ id, label, children, hint }: { id: string; label: string; hint?: 
 export function SignInPanel({ next }: { next: string }) {
   const t = useTranslations("account");
   const locale = useLocale();
+  const bot = useBotCheck("sign_in");
   const [mode, setMode] = useState<Mode>("link");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +39,8 @@ export function SignInPanel({ next }: { next: string }) {
       mode === "link" ? { email: fd.email, next, locale }
       : mode === "password" ? { email: fd.email, password: fd.password }
       : { email: fd.email, password: fd.password, firstName: fd.firstName, lastName: fd.lastName, acceptsMarketing: fd.acceptsMarketing === "on" };
-    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...(await bot.headers()) }, body: JSON.stringify(body) });
+    bot.reset();
     const json = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) {
@@ -80,6 +83,7 @@ export function SignInPanel({ next }: { next: string }) {
             <label className="flex cursor-pointer items-center gap-3 text-[14px]"><input type="checkbox" name="acceptsMarketing" className="size-4 accent-[var(--ink)]" />{t("marketing")}</label>
           )}
           {error && <p role="alert" className="text-[13px] text-danger">{error}</p>}
+          {bot.widget}
           <Button type="submit" size="lg" className="w-full" disabled={busy}>
             {mode === "link" ? t("sendLink") : mode === "password" ? t("signIn") : t("register")}
           </Button>

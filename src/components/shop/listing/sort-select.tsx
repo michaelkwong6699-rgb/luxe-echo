@@ -3,7 +3,8 @@
 import { useId } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname } from "@/lib/i18n/navigation";
-import { SORTS, listingUrl, type ListingQuery, type Sort } from "@/modules/catalog/listing";
+import type { ListingQuery } from "@/modules/catalog/listing";
+import { SORTS, listingUrl, type Sort } from "@/modules/catalog/listing-url";
 
 export function SortSelect({ query }: { query: ListingQuery }) {
   const t = useTranslations("listing");

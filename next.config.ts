@@ -3,11 +3,39 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/lib/i18n/request.ts");
 
+const isDev = process.env.NODE_ENV !== "production";
+
+/**
+ * Content Security Policy (DESIGN.md §10). Next's inline bootstrap scripts need 'unsafe-inline' unless
+ * every page is rendered per request with a nonce, which would end static and ISR caching; everything else
+ * is locked down: no plugins, no framing, no foreign forms, scripts only from us and Cloudflare Turnstile.
+ * Images may come from any https origin so uploaded photography on R2 works without a rebuild.
+ */
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://challenges.cloudflare.com`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  "media-src 'self' blob: https:",
+  `connect-src 'self' https://challenges.cloudflare.com${isDev ? " ws:" : ""}`,
+  "frame-src https://challenges.cloudflare.com",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
 const securityHeaders = [
+  { key: "Content-Security-Policy", value: csp },
+  // Ignored by browsers over plain http (local), enforced once the site is served over https.
+  { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "DENY" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(self)" },
 ];
 
 const r2Host = (() => {
@@ -20,8 +48,10 @@ const r2Host = (() => {
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // BullMQ ships optional drivers that should not be bundled; load it from node_modules at runtime.
-  serverExternalPackages: ["bullmq", "ioredis"],
+  // Cached pages may be served stale while refreshing for at most an hour (Next defaults to a year).
+  expireTime: 3600,
+  // BullMQ ships optional drivers and argon2 a native binary; load them from node_modules at runtime.
+  serverExternalPackages: ["bullmq", "ioredis", "@node-rs/argon2"],
   reactStrictMode: true,
   // forbidden() for admin pages a role may not open (DESIGN.md §14: unauthorised admin access is 403).
   experimental: { authInterrupts: true },
@@ -33,7 +63,11 @@ const nextConfig: NextConfig = {
     remotePatterns: r2Host ? [{ protocol: "https", hostname: r2Host }] : [],
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // API answers are personal or live: never stored by browsers or shared caches (DESIGN.md §10).
+      { source: "/api/v1/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
+    ];
   },
 };
 

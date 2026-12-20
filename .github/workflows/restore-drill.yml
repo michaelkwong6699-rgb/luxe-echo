@@ -1,0 +1,60 @@
+name: Restore drill
+# DESIGN.md §10: quarterly restore drill. Runs on the 1st of January, April, July and October, or by hand.
+# With the BACKUP_* secrets set it restores the newest production archive from R2 into a throwaway database;
+# without them it proves the tooling on a freshly seeded database. Either way the report is kept as an artifact.
+on:
+  schedule:
+    - cron: "0 6 1 1,4,7,10 *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  drill:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: luxe
+          POSTGRES_PASSWORD: luxe
+          POSTGRES_DB: luxe_echo
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U luxe -d luxe_echo" --health-interval 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://luxe:luxe@localhost:5432/luxe_echo
+      BACKUP_DIR: ${{ github.workspace }}/.data/backups
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      BACKUP_BUCKET: ${{ secrets.BACKUP_BUCKET }}
+      BACKUP_PREFIX: ${{ secrets.BACKUP_PREFIX }}
+      BACKUP_R2_ACCESS_KEY_ID: ${{ secrets.BACKUP_R2_ACCESS_KEY_ID }}
+      BACKUP_R2_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_R2_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install PostgreSQL 16 client
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -q && sudo apt-get install -yq postgresql-client-16
+          echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+      - name: Restore the newest production archive
+        if: env.BACKUP_BUCKET != ''
+        run: npm run backup:drill -- --from-r2
+      - name: Seed, back up and restore (no production secrets)
+        if: env.BACKUP_BUCKET == ''
+        run: |
+          npm ci
+          npx prisma migrate deploy
+          npm run db:seed
+          npm run backup:run
+          npm run backup:drill
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: restore-drill-report
+          path: .data/backups/drills/

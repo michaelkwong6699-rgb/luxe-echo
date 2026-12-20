@@ -85,6 +85,47 @@
   .measure {
     max-width: var(--measure);
   }
+  /* Long-form pages and journal entries rendered from Markdown. */
+  .prose-luxe {
+    max-width: var(--measure);
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--ink-60);
+  }
+  .prose-luxe h2 {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 30px;
+    line-height: 1.15;
+    color: var(--ink);
+    margin: 3.5rem 0 1.25rem;
+  }
+  .prose-luxe h3 {
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin: 2.5rem 0 1rem;
+  }
+  .prose-luxe p,
+  .prose-luxe ul,
+  .prose-luxe ol {
+    margin: 0 0 1.25rem;
+  }
+  .prose-luxe ul,
+  .prose-luxe ol {
+    padding-left: 1.25rem;
+  }
+  .prose-luxe ul { list-style: disc; }
+  .prose-luxe ol { list-style: decimal; }
+  .prose-luxe li { margin: 0.4rem 0; }
+  .prose-luxe strong { color: var(--ink); font-weight: 500; }
+  .prose-luxe a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
   .tabular {
     font-variant-numeric: tabular-nums;
   }

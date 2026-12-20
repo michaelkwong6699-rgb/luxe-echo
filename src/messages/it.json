@@ -174,7 +174,8 @@
     "related": {
       "label": "TODO_TRANSLATE",
       "title": "TODO_TRANSLATE"
-    }
+    },
+    "vatNote": "I prezzi includono l'IVA per la consegna in {country}."
   },
   "footer": {
     "brandLine": "TODO_TRANSLATE",
@@ -196,7 +197,9 @@
     },
     "language": "TODO_TRANSLATE",
     "currency": "TODO_TRANSLATE",
-    "region": "TODO_TRANSLATE"
+    "region": "TODO_TRANSLATE",
+    "deliverTo": "Spedizione in",
+    "chooseCountry": "Scegli"
   },
   "common": {
     "loading": "TODO_TRANSLATE",
@@ -276,7 +279,8 @@
     "taxNote": "TODO_TRANSLATE",
     "checkout": "TODO_TRANSLATE",
     "viewBag": "TODO_TRANSLATE",
-    "secureNote": "TODO_TRANSLATE"
+    "secureNote": "TODO_TRANSLATE",
+    "taxNoteVat": "I prezzi includono l'IVA per la consegna in {country}."
   },
   "search": {
     "title": "TODO_TRANSLATE",
@@ -391,7 +395,8 @@
     "qcApproved": "Grazie. Ha approvato le fotografie e il suo pezzo è in preparazione per la spedizione.",
     "qcHelp": "Qualcosa non corrisponde alle sue aspettative? Risponda all'e-mail con le fotografie e il Client Care la aiuterà prima di qualsiasi spedizione.",
     "qcError": "Non è stato possibile registrare la sua approvazione. Riprovi tra un momento.",
-    "qcPhotoAlt": "Fotografia d'ispezione {n} di {title}"
+    "qcPhotoAlt": "Fotografia d'ispezione {n} di {title}",
+    "vatIncluded": "IVA inclusa ({rate})"
   },
   "account": {
     "title": "TODO_TRANSLATE",
@@ -447,10 +452,13 @@
     "marketingPrefBody": "TODO_TRANSLATE",
     "saved": "TODO_TRANSLATE",
     "deleteTitle": "TODO_TRANSLATE",
-    "deleteBody": "TODO_TRANSLATE",
+    "deleteBody": "Verranno eliminati i tuoi dati personali, gli indirizzi, i pezzi salvati e le conversazioni con Client Care. Ordini e fatture vengono conservati, come richiede la legge fiscale.",
     "deleteConfirm": "TODO_TRANSLATE",
     "deleteButton": "TODO_TRANSLATE",
-    "error": "TODO_TRANSLATE"
+    "error": "TODO_TRANSLATE",
+    "exportTitle": "I tuoi dati",
+    "exportBody": "Scarica una copia di tutto ciò che conserviamo su di te: profilo, indirizzi, ordini, appuntamenti, conversazioni con Client Care e consensi.",
+    "exportButton": "Scarica i miei dati"
   },
   "care": {
     "title": "Servizio clienti",
@@ -553,5 +561,17 @@
       "invalid": "Questo link non è valido. Può modificare le preferenze nel suo account.",
       "error": "Qualcosa è andato storto. Riprovi."
     }
+  },
+  "pages": {
+    "breadcrumb": "Percorso di navigazione",
+    "englishOnly": "Questa pagina è al momento disponibile in inglese.",
+    "onThisPage": "In questa pagina"
+  },
+  "journal": {
+    "eyebrow": "Journal",
+    "title": "Il Journal",
+    "description": "Note dall'atelier: materiali, artigiani e il tempo che richiedono le cose.",
+    "empty": "Stiamo scrivendo i primi articoli.",
+    "breadcrumb": "Percorso di navigazione"
   }
 }

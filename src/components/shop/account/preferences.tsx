@@ -38,6 +38,11 @@ export function Preferences({ acceptsMarketing }: { acceptsMarketing: boolean })
         {saved && <p role="status" className="mt-3 text-[13px] text-ink-60">{t("saved")}</p>}
       </section>
       <section className="border-t border-line pt-10">
+        <h2 className="display text-[28px]">{t("exportTitle")}</h2>
+        <p className="mt-3 text-[14px] text-ink-60">{t("exportBody")}</p>
+        <a href="/api/v1/account/export" download className="label-caps link-hair mt-6 inline-block" data-testid="export-data">{t("exportButton")}</a>
+      </section>
+      <section className="border-t border-line pt-10">
         <h2 className="display text-[28px]">{t("deleteTitle")}</h2>
         <p className="mt-3 text-[14px] text-ink-60">{t("deleteBody")}</p>
         <label htmlFor="delete-confirm" className="label-caps mt-8 block text-ink-60">{t("deleteConfirm")}</label>

@@ -74,7 +74,7 @@ export function MediaManager({ productId, initial }: { productId: string; initia
             data-testid="media-item"
           >
             <div className="relative aspect-[4/5] cursor-grab bg-ivory">
-              <Image src={m.url} alt={m.alt} fill sizes="240px" className="object-cover" />
+              {m.url.endsWith(".mp4") ? <video src={m.url} muted playsInline preload="metadata" aria-label={m.alt} className="absolute inset-0 h-full w-full object-cover" /> : <Image src={m.url} alt={m.alt} fill sizes="240px" className="object-cover" />}
               <span className="absolute left-2 top-2 bg-paper px-1.5 text-[11px] tabular-nums">{i + 1}</span>
             </div>
             <input aria-label={`Alt text, image ${i + 1}`} className={`${inputCls} mt-3 h-9 text-[13px]`} value={m.alt} onChange={(e) => edit(i, { alt: e.target.value })} placeholder="Alt text" />
@@ -97,7 +97,7 @@ export function MediaManager({ productId, initial }: { productId: string; initia
       <div className="mt-5 flex flex-wrap items-center gap-4">
         <label className="text-[13px]">
           <span className="sr-only">Upload images</span>
-          <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(e) => upload(e.target.files)} disabled={busy} data-testid="media-upload" />
+          <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,video/mp4" multiple onChange={(e) => upload(e.target.files)} disabled={busy} data-testid="media-upload" />
         </label>
         <Button type="button" size="sm" disabled={busy || !dirty} onClick={save} data-testid="media-save">Save order and details</Button>
         {msg && <p role="status" className={msg.tone === "ok" ? "text-[13px] text-success" : "text-[13px] text-danger"}>{msg.text}</p>}

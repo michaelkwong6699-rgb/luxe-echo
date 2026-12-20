@@ -174,7 +174,8 @@
     "related": {
       "label": "TODO_TRANSLATE",
       "title": "TODO_TRANSLATE"
-    }
+    },
+    "vatNote": "Los precios incluyen el IVA para envíos a {country}."
   },
   "footer": {
     "brandLine": "TODO_TRANSLATE",
@@ -196,7 +197,9 @@
     },
     "language": "TODO_TRANSLATE",
     "currency": "TODO_TRANSLATE",
-    "region": "TODO_TRANSLATE"
+    "region": "TODO_TRANSLATE",
+    "deliverTo": "Envío a",
+    "chooseCountry": "Elegir"
   },
   "common": {
     "loading": "TODO_TRANSLATE",
@@ -276,7 +279,8 @@
     "taxNote": "TODO_TRANSLATE",
     "checkout": "TODO_TRANSLATE",
     "viewBag": "TODO_TRANSLATE",
-    "secureNote": "TODO_TRANSLATE"
+    "secureNote": "TODO_TRANSLATE",
+    "taxNoteVat": "Los precios incluyen el IVA para envíos a {country}."
   },
   "search": {
     "title": "TODO_TRANSLATE",
@@ -391,7 +395,8 @@
     "qcApproved": "Gracias. Ha aprobado las fotografías y su pieza se está preparando para el envío.",
     "qcHelp": "¿Algo no es como esperaba? Responda al correo con las fotografías y Atención al Cliente le ayudará antes de enviar nada.",
     "qcError": "No hemos podido registrar su aprobación. Inténtelo de nuevo en un momento.",
-    "qcPhotoAlt": "Fotografía de inspección {n} de {title}"
+    "qcPhotoAlt": "Fotografía de inspección {n} de {title}",
+    "vatIncluded": "IVA incluido ({rate})"
   },
   "account": {
     "title": "TODO_TRANSLATE",
@@ -447,10 +452,13 @@
     "marketingPrefBody": "TODO_TRANSLATE",
     "saved": "TODO_TRANSLATE",
     "deleteTitle": "TODO_TRANSLATE",
-    "deleteBody": "TODO_TRANSLATE",
+    "deleteBody": "Se eliminarán tus datos personales, direcciones, piezas guardadas y conversaciones con Client Care. Los pedidos y facturas se conservan, como exige la normativa fiscal.",
     "deleteConfirm": "TODO_TRANSLATE",
     "deleteButton": "TODO_TRANSLATE",
-    "error": "TODO_TRANSLATE"
+    "error": "TODO_TRANSLATE",
+    "exportTitle": "Tus datos",
+    "exportBody": "Descarga una copia de todo lo que guardamos sobre ti: perfil, direcciones, pedidos, citas, conversaciones con Client Care y consentimientos.",
+    "exportButton": "Descargar mis datos"
   },
   "care": {
     "title": "Atención al cliente",
@@ -553,5 +561,17 @@
       "invalid": "Este enlace no es válido. Puede cambiar sus preferencias en su cuenta.",
       "error": "Algo ha fallado. Inténtelo de nuevo."
     }
+  },
+  "pages": {
+    "breadcrumb": "Ruta de navegación",
+    "englishOnly": "Esta página está disponible por ahora en inglés.",
+    "onThisPage": "En esta página"
+  },
+  "journal": {
+    "eyebrow": "Diario",
+    "title": "El Diario",
+    "description": "Notas del taller: materiales, artesanos y el tiempo que requieren las cosas.",
+    "empty": "Estamos escribiendo las primeras entradas.",
+    "breadcrumb": "Ruta de navegación"
   }
 }

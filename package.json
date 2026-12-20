@@ -20,7 +20,9 @@
     "search:reindex": "tsx scripts/search-reindex.ts",
     "preflight": "tsx scripts/preflight.ts",
     "staff:create": "tsx scripts/staff-create.ts",
-    "staff:dev-code": "tsx scripts/dev-totp.ts"
+    "staff:dev-code": "tsx scripts/dev-totp.ts",
+    "backup:run": "node scripts/backup/backup.mjs",
+    "backup:drill": "node scripts/backup/restore-drill.mjs"
   },
   "prisma": {
     "schema": "src/db/schema.prisma",
@@ -29,6 +31,7 @@
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "^5.3.1",
     "@fontsource-variable/inter": "^5.3.2",
+    "@node-rs/argon2": "2.2.2",
     "@prisma/client": "^6.19.3",
     "@radix-ui/react-slot": "^1.5.3",
     "bullmq": "^6.7.14",
@@ -44,6 +47,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/eslintrc": "^3.3.7",
     "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.3.5",

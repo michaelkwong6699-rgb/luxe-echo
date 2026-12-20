@@ -160,6 +160,10 @@ test.describe("admin", () => {
 
     const support = await as(browser, "support");
     expect((await support.request.post("/api/v1/admin/orders/00000000-0000-4000-8000-000000000000/actions", { data: { action: "notes", notes: "x" } })).status()).toBe(403);
+    // Data export and erasure (GDPR/CCPA) are for managers and the owner only.
+    const anyId = "00000000-0000-4000-8000-000000000000";
+    expect((await support.request.get(`/api/v1/admin/customers/${anyId}/privacy`)).status()).toBe(403);
+    expect((await support.request.post(`/api/v1/admin/customers/${anyId}/privacy`, { data: { confirm: "x@example.com" } })).status()).toBe(403);
   });
 
   test("a product goes from draft to the shop: variants, images, activation", async ({ browser, page: shop }) => {

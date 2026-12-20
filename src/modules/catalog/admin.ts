@@ -2,6 +2,7 @@ import { Prisma, type ProductStatus } from "@prisma/client";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { invalidateCatalog } from "@/lib/cache";
+import { revalidateCatalogPages } from "@/lib/revalidate";
 import { logger } from "@/lib/logger";
 import { getQueue, QUEUES } from "@/lib/queue";
 import { audit, changes } from "../staff/audit";
@@ -62,6 +63,7 @@ export { CatalogAdminError };
 /** After any catalogue write: drop cached pages now, reindex search after 30 s of quiet (DESIGN.md §7.4). */
 export async function catalogChanged() {
   await invalidateCatalog();
+  revalidateCatalogPages();
   try {
     const q = getQueue(QUEUES.search);
     const existing = await q.getJob("admin-reindex");

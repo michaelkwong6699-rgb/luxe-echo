@@ -6,6 +6,7 @@ import { Wordmark } from "./wordmark";
 import { EchoMark } from "./echo-mark";
 import { NewsletterForm } from "./newsletter-form";
 import { CurrencySwitcher } from "./currency-switcher";
+import { CountrySwitcher } from "./country-switcher";
 
 const LANGUAGE_NAMES: Record<string, string> = {
   en: "English", de: "Deutsch", fr: "Français", es: "Español", it: "Italiano", nl: "Nederlands",
@@ -85,6 +86,9 @@ export function SiteFooter() {
             ))}
             <span className="ml-4">
               <CurrencySwitcher label={t("currency")} />
+            </span>
+            <span className="ml-4">
+              <CountrySwitcher label={t("deliverTo")} placeholder={t("chooseCountry")} />
             </span>
           </nav>
         </div>

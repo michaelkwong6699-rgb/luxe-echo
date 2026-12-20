@@ -6,12 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { SlotPicker, useWhen } from "./slot-picker";
+import { useBotCheck } from "@/components/shop/bot-check";
 
 const TOPICS = ["choosing", "fit", "made_to_order", "aftercare"] as const;
 
 export function BookingForm({ initialTopic }: { initialTopic: (typeof TOPICS)[number] }) {
   const t = useTranslations("care.appointment");
   const locale = useLocale();
+  const bot = useBotCheck("booking");
   const when = useWhen();
   const [topic, setTopic] = useState(initialTopic);
   const [slot, setSlot] = useState("");
@@ -26,9 +28,10 @@ export function BookingForm({ initialTopic }: { initialTopic: (typeof TOPICS)[nu
     setState("sending");
     try {
       const res = await fetch("/api/v1/appointments", {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json", ...(await bot.headers()) },
         body: JSON.stringify({ name: f.name, email: f.email, phone: f.phone || null, notes: f.notes || null, topic, startsAt: slot, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, locale }),
       });
+        bot.reset();
       if (res.ok) return setDone(slot);
       if (res.status === 409) { setSlot(""); setRefresh((n) => n + 1); return setState("taken"); }
       setState("error");
@@ -61,6 +64,7 @@ export function BookingForm({ initialTopic }: { initialTopic: (typeof TOPICS)[nu
         <label className={field}>{t("phone")}<Input name="phone" type="tel" autoComplete="tel" maxLength={30} className="mt-1 normal-case tracking-normal text-ink" /></label>
         <label className={field}>{t("notes")}<textarea name="notes" maxLength={1000} rows={4} className="mt-3 w-full rounded-none border border-current/40 bg-transparent p-3 text-[15px] normal-case tracking-normal text-ink focus:border-current focus:outline-none" /></label>
         {slot && <p className="mt-8 text-[15px]" data-testid="booking-chosen">{when(slot)}</p>}
+        {bot.widget}
         <Button type="submit" className="mt-6 w-full" disabled={!slot || state === "sending"} data-testid="booking-submit">{state === "sending" ? t("sending") : t("submit")}</Button>
         {state === "taken" && <p role="alert" className="mt-4 text-[13px] text-danger">{t("taken")}</p>}
         {state === "error" && <p role="alert" className="mt-4 text-[13px] text-danger">{t("error")}</p>}

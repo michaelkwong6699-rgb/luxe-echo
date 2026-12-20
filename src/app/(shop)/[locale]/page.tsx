@@ -9,9 +9,20 @@ import { SectionHeading } from "@/components/shop/section-heading";
 import { EchoMark } from "@/components/shop/echo-mark";
 import { placeholderUrl } from "@/modules/cms/placeholder";
 import { getFeaturedReviews, getNewArrivals } from "@/modules/catalog/service";
+import type { Metadata } from "next";
+import { alternates, jsonLd } from "@/lib/seo";
 
 // Rendered on demand and cached for 5 minutes (ISR); tag-based invalidation arrives with the admin in M4.
 export const revalidate = 300;
+// Cached on first visit (ISR, DESIGN.md §10); nothing is prebuilt, so the build needs no database.
+export async function generateStaticParams() {
+  return [];
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  return { alternates: alternates(locale, "") };
+}
 
 const HERO_IMAGE = placeholderUrl({ kind: "tote", color: "8a4b2a", ground: "1c1915" });
 
@@ -27,7 +38,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const t = await getTranslations("home");
   const [arrivals, reviews] = await Promise.all([getNewArrivals(locale, 8), getFeaturedReviews(3)]);
 
-  const jsonLd = {
+  const ld = {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: BRAND.name,
@@ -38,7 +49,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
 
       {/* ── Hero ───────────────────────────────────────────── */}
       <section aria-labelledby="hero-title" className="bg-ivory">
@@ -107,13 +118,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             aria-label={t("newArrivals.title")}
             tabIndex={0}
           >
-            {arrivals.map((p, i) => (
+            {arrivals.map((p) => (
               <li key={p.slug} className="w-[72vw] shrink-0 snap-start sm:w-[42vw] lg:w-[calc((100%-6rem)/4)]">
-                <ProductCard product={p} priority={i < 2} />
+                <ProductCard product={p} />
               </li>
             ))}
           </ul>
-          <p className="label-caps mt-8 text-ink-30 lg:hidden">{t("newArrivals.scrollHint")} →</p>
+          <p className="label-caps mt-8 text-ink-60 lg:hidden">{t("newArrivals.scrollHint")} →</p>
         </div>
       </section>
 

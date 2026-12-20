@@ -1,8 +1,9 @@
 import { db } from "@/lib/db";
 import { BRAND } from "@/lib/brand";
 import { queueEmail } from "../email/service";
-import { hashPassword, newToken, sha256, verifyPassword } from "./crypto";
+import { DUMMY_HASH, hashPassword, needsRehash, newToken, sha256, verifyPassword } from "./crypto";
 import { emitTrigger } from "../crm/automations";
+import { eraseCustomer } from "@/modules/customers/privacy";
 
 export class AuthError extends Error {
   constructor(public code: "email_taken" | "invalid_credentials" | "invalid_token", message: string, public status = 401) {
@@ -33,8 +34,9 @@ export async function register(input: { email: string; password: string; firstNa
 export async function login(email: string, password: string, ip?: string) {
   const customer = await db.customer.findUnique({ where: { email } });
   // Always run the hash so response time does not reveal whether the email exists.
-  const valid = await verifyPassword(password, customer?.passwordHash ?? "scrypt$32768$8$1$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
+  const valid = await verifyPassword(password, customer?.passwordHash ?? DUMMY_HASH);
   if (!customer || !valid || customer.deletedAt) throw new AuthError("invalid_credentials", "That email and password don't match.");
+  if (needsRehash(customer.passwordHash)) await db.customer.update({ where: { id: customer.id }, data: { passwordHash: await hashPassword(password) } });
   await db.auditLog.create({ data: { action: "customer.login", entity: "customer", entityId: customer.id, ip } });
   return customer;
 }
@@ -63,14 +65,7 @@ export async function consumeMagicLink(token: string) {
   return { customer, next: ((row.data as { next?: string } | null)?.next ?? "/account") };
 }
 
-/** Erases personal data but keeps orders (anonymised) for accounting. */
+/** The client deletes their own account (DESIGN.md §10). See eraseCustomer for what is kept. */
 export async function deleteAccount(customerId: string) {
-  const anon = `deleted+${customerId}@invalid.luxeecho`;
-  await db.$transaction([
-    db.session.deleteMany({ where: { customerId } }),
-    db.address.deleteMany({ where: { customerId } }),
-    db.wishlistItem.deleteMany({ where: { customerId } }),
-    db.customer.update({ where: { id: customerId }, data: { email: anon, firstName: null, lastName: null, phone: null, passwordHash: null, acceptsMarketing: false, sizeProfile: undefined, deletedAt: new Date() } }),
-    db.auditLog.create({ data: { action: "customer.deleted", entity: "customer", entityId: customerId } }),
-  ]);
+  await eraseCustomer(customerId);
 }

@@ -24,6 +24,7 @@ export function MediaImage({ src, alt, width, height, className, priority, sizes
       width={width}
       height={height}
       priority={priority}
+      fetchPriority={priority ? "high" : undefined}
       sizes={sizes ?? "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 80vw"}
       unoptimized={isPlaceholder}
       className={cn("h-full w-full object-cover", className)}

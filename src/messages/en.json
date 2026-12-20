@@ -174,7 +174,8 @@
     "related": {
       "label": "Also from the atelier",
       "title": "You may also consider"
-    }
+    },
+    "vatNote": "Prices include VAT for delivery to {country}."
   },
   "footer": {
     "brandLine": "Luxe Echo — leather goods, ready-to-wear and footwear, made in small runs.",
@@ -196,7 +197,9 @@
     },
     "language": "Language",
     "currency": "Currency",
-    "region": "Region & language"
+    "region": "Region & language",
+    "deliverTo": "Deliver to",
+    "chooseCountry": "Choose"
   },
   "common": {
     "loading": "Loading…",
@@ -276,7 +279,8 @@
     "taxNote": "Duties and taxes are calculated at checkout.",
     "checkout": "Proceed to Checkout",
     "viewBag": "View Bag",
-    "secureNote": "Secure payment. Your pieces are held for 45 minutes once you place your order."
+    "secureNote": "Secure payment. Your pieces are held for 45 minutes once you place your order.",
+    "taxNoteVat": "Prices include VAT for delivery to {country}."
   },
   "search": {
     "title": "Search",
@@ -391,7 +395,8 @@
     "qcApproved": "Thank you. You approved the photographs and your piece is being prepared for dispatch.",
     "qcHelp": "Something not as you expected? Reply to the email with the photographs and Client Care will help before anything is sent.",
     "qcError": "We couldn't record your approval. Please try again in a moment.",
-    "qcPhotoAlt": "Inspection photograph {n} of {title}"
+    "qcPhotoAlt": "Inspection photograph {n} of {title}",
+    "vatIncluded": "Includes VAT ({rate})"
   },
   "account": {
     "title": "Your account",
@@ -447,10 +452,13 @@
     "marketingPrefBody": "New pieces and stories from the workshop, never more than twice a month.",
     "saved": "Saved.",
     "deleteTitle": "Delete your account",
-    "deleteBody": "This removes your personal details, addresses and saved pieces. Orders are kept, anonymised, as the law requires for accounting.",
+    "deleteBody": "This removes your personal details, addresses, saved pieces and conversations with Client Care. Orders and invoices are kept, as tax law requires.",
     "deleteConfirm": "Type DELETE to confirm",
     "deleteButton": "Delete account",
-    "error": "Something went wrong. Please try again."
+    "error": "Something went wrong. Please try again.",
+    "exportTitle": "Your data",
+    "exportBody": "Download a copy of everything we hold about you: profile, addresses, orders, appointments, Client Care conversations and consents.",
+    "exportButton": "Download my data"
   },
   "care": {
     "title": "Client Care",
@@ -553,5 +561,17 @@
       "invalid": "This link is not valid. You can change your preferences in your account.",
       "error": "Something went wrong. Please try again."
     }
+  },
+  "pages": {
+    "breadcrumb": "Breadcrumb",
+    "englishOnly": "This page is currently available in English.",
+    "onThisPage": "On this page"
+  },
+  "journal": {
+    "eyebrow": "Journal",
+    "title": "The Journal",
+    "description": "Notes from the atelier: materials, makers and the time things take.",
+    "empty": "The first entries are being written.",
+    "breadcrumb": "Breadcrumb"
   }
 }

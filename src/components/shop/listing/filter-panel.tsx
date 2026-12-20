@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { usePathname } from "@/lib/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import type { Facets, ListingQuery } from "@/modules/catalog/listing";
-import { listingUrl } from "@/modules/catalog/listing";
+import { listingUrl } from "@/modules/catalog/listing-url";
 
 type Multi = "category" | "size" | "color" | "price";
 
@@ -62,7 +62,7 @@ export function FilterPanel({ facets, query, total, showCategory }: { facets: Fa
                 <input type="checkbox" className="size-4 accent-[var(--ink)]" checked={checked} onChange={() => toggle(key, f.value)} />
                 {"hex" in f && f.hex && <span className="size-3 rounded-full ring-1 ring-ink/20" style={{ backgroundColor: f.hex }} />}
                 <span>{label(f.value)}</span>
-                <span className="ml-auto text-[12px] text-ink-30">{f.count}</span>
+                <span className="ml-auto text-[12px] text-ink-60">{f.count}</span>
               </label>
             );
           })}
@@ -92,7 +92,7 @@ export function FilterPanel({ facets, query, total, showCategory }: { facets: Fa
                 <label className="flex cursor-pointer items-center gap-3 text-[14px]">
                   <input type="checkbox" className="size-4 accent-[var(--ink)]" checked={draft.inStock} onChange={(e) => setDraft((d) => ({ ...d, inStock: e.target.checked, page: 1 }))} />
                   {t("inStock")}
-                  <span className="ml-auto text-[12px] text-ink-30">{facets.inStock}</span>
+                  <span className="ml-auto text-[12px] text-ink-60">{facets.inStock}</span>
                 </label>
               </div>
             </div>
