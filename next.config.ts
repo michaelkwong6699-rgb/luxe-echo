@@ -18,7 +18,8 @@ const csp = [
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   "media-src 'self' blob: https:",
-  `connect-src 'self' https://challenges.cloudflare.com${isDev ? " ws:" : ""}`,
+  // Admin uploads go from the browser straight to R2 with pre-signed URLs (src/components/admin/upload.ts).
+  `connect-src 'self' https://challenges.cloudflare.com https://*.r2.cloudflarestorage.com${isDev ? " ws:" : ""}`,
   "frame-src https://challenges.cloudflare.com",
   "worker-src 'self' blob:",
   "object-src 'none'",

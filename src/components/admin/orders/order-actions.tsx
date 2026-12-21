@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Panel, inputCls, labelCls } from "@/components/admin/ui";
 import { adminFetch } from "@/components/admin/fetch";
+import { sendUploads } from "@/components/admin/upload";
 
 type Msg = { tone: "ok" | "err"; text: string } | null;
 
@@ -99,11 +100,8 @@ export function QcPanel({ orderId, items, editable, canSend, status }: { orderId
 
   async function upload(itemId: string, files: FileList | null) {
     if (!files?.length) return;
-    const fd = new FormData();
-    fd.set("orderItemId", itemId);
-    for (const f of Array.from(files)) fd.append("files", f);
     setUploading(true);
-    const res = await adminFetch(`/api/v1/admin/orders/${orderId}/qc-photos`, "POST", fd);
+    const res = await sendUploads(`/api/v1/admin/orders/${orderId}/qc-photos`, Array.from(files), { orderItemId: itemId });
     setUploading(false);
     if (!res.ok) return setMsg({ tone: "err", text: res.error?.message ?? "Upload failed." });
     router.refresh();

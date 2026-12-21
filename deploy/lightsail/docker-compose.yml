@@ -1,0 +1,65 @@
+# Luxe Echo on an AWS Lightsail instance (docs/deploy.md): the background worker, Meilisearch, the
+# Cloudflare Tunnel that lets the Vercel site reach Meilisearch, and the daily database backup.
+# The website itself runs on Vercel. Postgres is AWS RDS and Redis is Upstash, both reached over TLS.
+#
+# One instance per environment (production 4 GB, staging 2 GB), each with its own deploy/lightsail/.env
+# (copied from env.example). Start or update:
+#   docker compose -f deploy/lightsail/docker-compose.yml up -d --build
+name: luxe-echo
+
+x-env: &env
+  env_file: .env
+
+services:
+  # Applies pending database migrations, then exits. Vercel's build may run the same command
+  # (MIGRATE_ON_BUILD); Prisma's migration lock keeps the two from racing.
+  migrate:
+    <<: *env
+    build: { context: ../.., target: worker }
+    image: luxe-echo-worker
+    command: ["npx", "prisma", "migrate", "deploy"]
+    restart: "no"
+
+  worker:
+    <<: *env
+    image: luxe-echo-worker
+    environment:
+      # The worker talks to Meilisearch inside this host; the website uses the tunnel address.
+      MEILI_HOST: http://meilisearch:7700
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      meilisearch: { condition: service_started }
+    restart: unless-stopped
+    logging: { driver: json-file, options: { max-size: 20m, max-file: "5" } }
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.15
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: ${MEILI_KEY:?set MEILI_KEY in deploy/lightsail/.env}
+      MEILI_NO_ANALYTICS: "true"
+    volumes: [meilidata:/meili_data]
+    restart: unless-stopped
+
+  # Outbound-only connection to Cloudflare; the tunnel's public hostname (e.g. search.luxeecho.com) is
+  # pointed at http://meilisearch:7700 in the Cloudflare dashboard. No port is opened on this host.
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.2
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN in deploy/lightsail/.env}
+    depends_on: [meilisearch]
+    restart: unless-stopped
+
+  # Daily pg_dump to R2, kept 30 days (docs/operations.md). RDS keeps its own 30-day point-in-time backups;
+  # this is the copy outside AWS. Staging can leave BACKUP_BUCKET empty and remove this service.
+  backup:
+    <<: *env
+    build: { context: ../.., dockerfile: Dockerfile.backup }
+    image: luxe-echo-backup
+    volumes: [backups:/backups]
+    restart: unless-stopped
+
+volumes:
+  meilidata:
+  backups:

@@ -18,16 +18,18 @@ provider has live keys, every country can pay, no dev staff accounts are active,
 Also, by hand:
 
 - Have counsel review the terms, privacy notice, shipping and returns and imprint (`src/content/pages`), and set `LEGAL_*`.
-- Set the Neon (or Postgres) history retention to 30 days, and the R2 lifecycle rule (below).
+- Set the RDS automated backup retention to 30 days, and the R2 lifecycle rules (below and docs/deploy.md).
 - Create real staff with `npm run staff:create`; each enrols an authenticator at first sign-in.
 - Point the PSP webhooks at `/api/v1/webhooks/<provider>` and the uptime monitor at `/api/health`.
 
 ## Deploying
 
-One image runs the web app, the worker and migrations (`Dockerfile`). Order of a release:
+The website runs on Vercel and the worker, search and backups on an AWS Lightsail instance; the database is AWS RDS.
+Setup and the release steps are in [deploy.md](deploy.md). Order of a release:
 
-1. `npx prisma migrate deploy` (the `migrate` service does this, then exits).
-2. Start the new `web` and `worker`. The worker runs scheduled jobs (payment health every 15 minutes, CRM daily, expiries).
+1. `npx prisma migrate deploy` (Vercel's build with `MIGRATE_ON_BUILD=true`, and the `migrate` service on Lightsail).
+2. The new website goes live on Vercel; the workflow restarts the `worker`. The worker runs scheduled jobs (payment
+   health every 15 minutes, CRM daily, expiries).
 3. Check `/api/health` returns `{"status":"ok"}` and the error rate in Sentry.
 
 Catalogue pages are cached for 5 minutes and refreshed at once when products change in the admin. After a deploy every
@@ -38,13 +40,14 @@ page is rebuilt on its first visit.
 | What | How | Kept |
 |---|---|---|
 | Daily full dump | `scripts/backup/backup.mjs` (`pg_dump` custom format + manifest with checksum and row counts) | 30 days locally, 30 days in R2 |
-| Changes between dumps (WAL) | Neon history retention, or WAL archiving (e.g. wal-g) on a self-hosted server | 30 days |
+| Point in time between dumps | RDS automated backups (point-in-time restore to any second) | 30 days |
 | Uploaded media | R2 bucket (versioning recommended) | — |
 
 Run it:
 
 ```bash
-# Docker Compose: a daily backup at BACKUP_AT (UTC, default 02:30)
+# Production: the backup service in deploy/lightsail/docker-compose.yml runs daily at BACKUP_AT
+# Local Docker Compose: a daily backup at BACKUP_AT (UTC, default 02:30)
 docker compose --profile ops up -d backup
 # Once, now
 docker compose --profile ops run --rm backup /app/backup.mjs
@@ -80,7 +83,8 @@ the tooling on a seeded database. The report is kept as a workflow artifact; rec
 
 1. Stop the `web` and `worker` services (or put the site in maintenance) so nothing writes.
 2. Restore the chosen dump into a new database: `createdb luxe_echo_restored && pg_restore --no-owner --no-privileges --exit-on-error -d <url> <dump>`.
-   For a point in time between dumps, use Neon's branch-from-time (or your WAL tool) instead.
+   For a point in time between dumps, use RDS "Restore to point in time", which creates a new instance; point
+   `DATABASE_URL` at it.
 3. Run `npx prisma migrate deploy` against it (applies any migrations newer than the dump).
 4. Point `DATABASE_URL` at it, start the services, check `/api/health`, then reindex search: `npm run search:reindex`.
 5. Payments that arrived while restoring are replayed by the PSPs (webhooks retry); each is booked once.

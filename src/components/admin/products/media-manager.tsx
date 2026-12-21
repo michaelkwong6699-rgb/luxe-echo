@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Panel, inputCls } from "@/components/admin/ui";
 import { adminFetch } from "@/components/admin/fetch";
+import { sendUploads } from "@/components/admin/upload";
 
 export interface MediaItem { id: string; url: string; alt: string; role: string; color: string }
 
@@ -30,10 +31,8 @@ export function MediaManager({ productId, initial }: { productId: string; initia
 
   async function upload(files: FileList | null) {
     if (!files?.length) return;
-    const fd = new FormData();
-    for (const f of Array.from(files)) fd.append("files", f);
     setBusy(true);
-    const res = await adminFetch<{ added: number }>(`/api/v1/admin/products/${productId}/media`, "POST", fd);
+    const res = await sendUploads<{ added: number }>(`/api/v1/admin/products/${productId}/media`, Array.from(files));
     setBusy(false);
     if (fileRef.current) fileRef.current.value = "";
     if (!res.ok) return setMsg({ tone: "err", text: res.error?.message ?? "Upload failed." });

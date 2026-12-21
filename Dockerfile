@@ -15,6 +15,15 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npx prisma generate && npm run build
 
+# Worker only (AWS Lightsail, deploy/lightsail): Prisma client and the TypeScript sources, no Next build.
+FROM base AS worker
+ENV NODE_ENV=production
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+RUN npx prisma generate && chown -R node:node /app
+USER node
+CMD ["npx", "tsx", "src/worker.ts"]
+
 FROM base AS runtime
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
 COPY --from=build --chown=node:node /app ./
