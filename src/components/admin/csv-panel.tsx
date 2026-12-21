@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Panel } from "@/components/admin/ui";
+import { MAX_CSV_BYTES } from "@/lib/csv";
 
 type Counts = { created: number; updated: number; unchanged: number };
 type Report = { errors: { row: number; message: string }[] } & ({ products: Counts; variants: Counts } | Counts);
@@ -27,6 +28,7 @@ export function CsvPanel({ kind }: { kind: keyof typeof KINDS }) {
 
   async function run(dryRun: boolean) {
     if (!file) return;
+    if (file.size > MAX_CSV_BYTES) return setError("The file is larger than 4 MB. Split it into smaller files.");
     setBusy(true);
     setError(null);
     const fd = new FormData();

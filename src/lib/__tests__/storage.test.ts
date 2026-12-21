@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inspectImage, inspectVideo, signR2Put } from "../storage";
+import { STAGING_KEY_RE, inspectImage, inspectVideo, presignR2Put, signR2, signR2Put } from "../storage";
 
 const png = (w: number, h: number) => {
   const b = Buffer.alloc(33);
@@ -42,6 +42,28 @@ describe("R2 upload signing (SigV4)", () => {
   it("is deterministic and covers the body", () => {
     expect(signR2Put(base).headers.Authorization).toBe(signR2Put(base).headers.Authorization);
     expect(signR2Put({ ...base, body: Buffer.from("y") }).headers.Authorization).not.toBe(signR2Put(base).headers.Authorization);
+  });
+});
+
+// Reference values produced with botocore 1.35 (region "auto", path-style addressing).
+describe("R2 signing matches the AWS SDK", () => {
+  const cfg = { account: "acc", keyId: "AKID", secret: "s3cret", bucket: "media", now: new Date("2026-12-19T10:00:00Z") };
+  const key = "staging/0b6a1c1e-1111-4222-8333-944445555666";
+
+  it("pre-signs a browser PUT", () => {
+    expect(presignR2Put({ ...cfg, key, expiresIn: 600 })).toBe(
+      "https://acc.r2.cloudflarestorage.com/media/staging/0b6a1c1e-1111-4222-8333-944445555666?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKID%2F20261219%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=20261219T100000Z&X-Amz-Expires=600&X-Amz-SignedHeaders=host&X-Amz-Signature=3e89e0b8ffb683978f5b0218fd62f511148a3a47de387d25c8c5370408a3f321",
+    );
+  });
+
+  it("signs GET and DELETE of a staged upload", () => {
+    expect(signR2({ ...cfg, method: "GET", key }).headers.Authorization).toBe("AWS4-HMAC-SHA256 Credential=AKID/20261219/auto/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=3f85f70382693406b22ac7b47da4aa767f94f1d9972a646f9bcb01685f436954");
+    expect(signR2({ ...cfg, method: "DELETE", key }).headers.Authorization).toBe("AWS4-HMAC-SHA256 Credential=AKID/20261219/auto/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=0d4ee5ed1b2d16fc682ce677a13eaf98d6ae01d7d65eccb4d88952a186fe97ce");
+  });
+
+  it("only accepts staging keys it could have issued", () => {
+    expect(STAGING_KEY_RE.test(key)).toBe(true);
+    for (const bad of ["products/cadence/x.jpg", "staging/../products/x", "staging/0b6a1c1e-1111-4222-8333-944445555666/x", "staging/"]) expect(STAGING_KEY_RE.test(bad)).toBe(false);
   });
 });
 

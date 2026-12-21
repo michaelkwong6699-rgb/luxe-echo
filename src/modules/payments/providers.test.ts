@@ -88,6 +88,11 @@ describe("Mollie", () => {
     expect(json(calls[0]!)).toMatchObject({ amount: { currency: "EUR", value: "3840.00" }, locale: "de_DE", metadata: { order_id: "ord_1" }, webhookUrl: "https://shop.example/api/v1/webhooks/mollie" });
     expect(header(calls[0]!, "Idempotency-Key")).toBe("ord_1-1");
     expect(mollieWebhookUrl("http://localhost:3000/en/checkout/success")).toBeUndefined();
+    expect(mollieWebhookUrl("https://staging.luxeecho.com/en/checkout/success", {})).toBe("https://staging.luxeecho.com/api/v1/webhooks/mollie");
+    // A protected Vercel staging deployment: the webhook carries the automation bypass secret.
+    expect(mollieWebhookUrl("https://staging.luxeecho.com/en/checkout/success", { VERCEL_ENV: "preview", VERCEL_AUTOMATION_BYPASS_SECRET: "byp4ss" })).toBe("https://staging.luxeecho.com/api/v1/webhooks/mollie?x-vercel-protection-bypass=byp4ss");
+    // Never on production, which is not protected.
+    expect(mollieWebhookUrl("https://luxeecho.com/en/checkout/success", { VERCEL_ENV: "production", VERCEL_AUTOMATION_BYPASS_SECRET: "byp4ss" })).toBe("https://luxeecho.com/api/v1/webhooks/mollie");
   });
 
   it("reads the payment back from Mollie instead of trusting the webhook body", async () => {

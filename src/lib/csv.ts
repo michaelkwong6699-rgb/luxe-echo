@@ -48,3 +48,6 @@ export function csvRecords(text: string): { header: string[]; records: Record<st
   const h = header.map((x) => x.trim());
   return { header: h, records: rows.map((r) => Object.fromEntries(h.map((k, i) => [k, unguard(r[i] ?? "")]))) };
 }
+
+/** CSV imports are posted to a serverless function, which accepts at most 4.5 MB per request on Vercel. */
+export const MAX_CSV_BYTES = 4 * 1024 * 1024;

@@ -13,12 +13,19 @@ const LOCALES: Record<string, string> = { en: "en_US", de: "de_DE", fr: "fr_FR",
 
 const auth = () => ({ Authorization: `Bearer ${process.env.MOLLIE_API_KEY}` });
 
-/** Mollie must be able to reach the webhook, so it is only sent for a public https site. */
-export function mollieWebhookUrl(siteUrl: string): string | undefined {
+/**
+ * Mollie must be able to reach the webhook, so it is only sent for a public https site. A protected
+ * Vercel preview or staging deployment lets the call through with its automation bypass secret, which
+ * Vercel sets as VERCEL_AUTOMATION_BYPASS_SECRET once Protection Bypass for Automation is on.
+ */
+export function mollieWebhookUrl(siteUrl: string, env: Record<string, string | undefined> = process.env): string | undefined {
   try {
     const u = new URL(siteUrl);
     if (u.protocol !== "https:" || ["localhost", "127.0.0.1"].includes(u.hostname)) return undefined;
-    return `${u.origin}/api/v1/webhooks/mollie`;
+    const hook = new URL("/api/v1/webhooks/mollie", u.origin);
+    const bypass = env.VERCEL_AUTOMATION_BYPASS_SECRET;
+    if (bypass && env.VERCEL_ENV !== "production") hook.searchParams.set("x-vercel-protection-bypass", bypass);
+    return hook.toString();
   } catch {
     return undefined;
   }

@@ -1,4 +1,4 @@
-import { createHash, createHmac } from "node:crypto";
+import { createHash, createHmac, randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -68,7 +68,7 @@ export function inspectImage(buf: Buffer): { type: ImageType; width: number; hei
 
 const r2 = () => {
   const { R2_ACCOUNT_ID: account, R2_ACCESS_KEY_ID: keyId, R2_SECRET_ACCESS_KEY: secret, R2_BUCKET: bucket, R2_PUBLIC_URL: publicUrl } = process.env;
-  return account && keyId && secret && bucket && publicUrl ? { account, keyId, secret, bucket, publicUrl: publicUrl.replace(/\/$/, "") } : null;
+  return account && keyId && secret && bucket && publicUrl ? { account, keyId, secret, bucket, publicUrl: publicUrl.replace(/\/$/, ""), endpoint: process.env.R2_ENDPOINT || undefined } : null;
 };
 
 export const mediaDir = () => path.resolve(process.env.MEDIA_DIR ?? ".data/media");
@@ -76,36 +76,126 @@ export const mediaDir = () => path.resolve(process.env.MEDIA_DIR ?? ".data/media
 const hex = (b: Buffer | string) => createHash("sha256").update(b).digest("hex");
 const hmac = (k: Buffer | string, s: string) => createHmac("sha256", k).update(s).digest();
 
-/** AWS Signature V4 headers for a PUT to R2 (region "auto", service "s3"). */
-export function signR2Put(opts: { account: string; keyId: string; secret: string; bucket: string; key: string; body: Buffer; contentType: string; now?: Date }) {
-  const host = `${opts.account}.r2.cloudflarestorage.com`;
-  const amzDate = (opts.now ?? new Date()).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+/** `endpoint` overrides the R2 address, for an S3-compatible server in tests (R2_ENDPOINT). */
+type R2Config = { account: string; keyId: string; secret: string; bucket: string; endpoint?: string };
+
+const r2Origin = (c: R2Config) => new URL(c.endpoint || `https://${c.account}.r2.cloudflarestorage.com`);
+
+const r2Path = (bucket: string, key: string) => `/${bucket}/${key.split("/").map(encodeURIComponent).join("/")}`;
+const amzDateOf = (now?: Date) => (now ?? new Date()).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+const signingKey = (secret: string, day: string) => hmac(hmac(hmac(hmac(`AWS4${secret}`, day), "auto"), "s3"), "aws4_request");
+
+/** AWS Signature V4 headers for a request to R2 (region "auto", service "s3"), path style. */
+export function signR2(opts: R2Config & { method: "GET" | "PUT" | "DELETE"; key: string; body?: Buffer; contentType?: string; now?: Date }) {
+  const origin = r2Origin(opts);
+  const host = origin.host;
+  const amzDate = amzDateOf(opts.now);
   const day = amzDate.slice(0, 8);
-  const payloadHash = hex(opts.body);
-  const canonicalUri = `/${opts.bucket}/${opts.key.split("/").map(encodeURIComponent).join("/")}`;
-  const headers: Record<string, string> = { "content-type": opts.contentType, host, "x-amz-content-sha256": payloadHash, "x-amz-date": amzDate };
+  const payloadHash = hex(opts.body ?? "");
+  const canonicalUri = r2Path(opts.bucket, opts.key);
+  const headers: Record<string, string> = { host, "x-amz-content-sha256": payloadHash, "x-amz-date": amzDate, ...(opts.contentType && { "content-type": opts.contentType }) };
   const signed = Object.keys(headers).sort();
-  const canonical = ["PUT", canonicalUri, "", ...signed.map((h) => `${h}:${headers[h]}`), "", signed.join(";"), payloadHash].join("\n");
+  const canonical = [opts.method, canonicalUri, "", ...signed.map((h) => `${h}:${headers[h]}`), "", signed.join(";"), payloadHash].join("\n");
   const scope = `${day}/auto/s3/aws4_request`;
   const toSign = ["AWS4-HMAC-SHA256", amzDate, scope, hex(canonical)].join("\n");
-  const kSigning = hmac(hmac(hmac(hmac(`AWS4${opts.secret}`, day), "auto"), "s3"), "aws4_request");
-  const signature = createHmac("sha256", kSigning).update(toSign).digest("hex");
+  const signature = createHmac("sha256", signingKey(opts.secret, day)).update(toSign).digest("hex");
   return {
-    url: `https://${host}${canonicalUri}`,
+    url: `${origin.origin}${canonicalUri}`,
     headers: {
-      "Content-Type": opts.contentType,
+      ...(opts.contentType && { "Content-Type": opts.contentType }),
       "x-amz-content-sha256": payloadHash,
       "x-amz-date": amzDate,
       Authorization: `AWS4-HMAC-SHA256 Credential=${opts.keyId}/${scope}, SignedHeaders=${signed.join(";")}, Signature=${signature}`,
-    },
+    } as Record<string, string>,
   };
+}
+
+/** AWS Signature V4 headers for a PUT to R2. */
+export function signR2Put(opts: R2Config & { key: string; body: Buffer; contentType: string; now?: Date }) {
+  return signR2({ ...opts, method: "PUT" });
+}
+
+/**
+ * A pre-signed URL that lets the browser PUT one object straight to R2 for `expiresIn` seconds, so large
+ * files never pass through a serverless function (Vercel caps request bodies at 4.5 MB). Only the host is
+ * signed; what arrives is checked by its bytes before it is used (see readStagedUpload).
+ */
+export function presignR2Put(opts: R2Config & { key: string; expiresIn: number; now?: Date }): string {
+  const origin = r2Origin(opts);
+  const host = origin.host;
+  const amzDate = amzDateOf(opts.now);
+  const day = amzDate.slice(0, 8);
+  const scope = `${day}/auto/s3/aws4_request`;
+  const canonicalUri = r2Path(opts.bucket, opts.key);
+  const query = new URLSearchParams({
+    "X-Amz-Algorithm": "AWS4-HMAC-SHA256",
+    "X-Amz-Credential": `${opts.keyId}/${scope}`,
+    "X-Amz-Date": amzDate,
+    "X-Amz-Expires": String(opts.expiresIn),
+    "X-Amz-SignedHeaders": "host",
+  });
+  query.sort();
+  const canonicalQuery = query.toString().replace(/\+/g, "%20");
+  const canonical = ["PUT", canonicalUri, canonicalQuery, `host:${host}`, "", "host", "UNSIGNED-PAYLOAD"].join("\n");
+  const toSign = ["AWS4-HMAC-SHA256", amzDate, scope, hex(canonical)].join("\n");
+  const signature = createHmac("sha256", signingKey(opts.secret, day)).update(toSign).digest("hex");
+  return `${origin.origin}${canonicalUri}?${canonicalQuery}&X-Amz-Signature=${signature}`;
+}
+
+/** Browser uploads land under staging/ first and are copied to their final key once checked. */
+export const STAGING_KEY_RE = /^staging\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** Direct browser uploads need R2; without it (development) files are posted to the server instead. */
+export const directUploadsEnabled = () => r2() !== null;
+
+/** A pre-signed PUT for a new staging key, valid for ten minutes. */
+export function createStagedUpload(): { key: string; url: string } | null {
+  const cfg = r2();
+  if (!cfg) return null;
+  const key = `staging/${randomUUID()}`;
+  return { key, url: presignR2Put({ ...cfg, key, expiresIn: 600 }) };
+}
+
+export class StagedUploadError extends Error {
+  constructor(public code: "missing" | "too_large", message: string) {
+    super(message);
+  }
+}
+
+/** Reads a browser upload back from R2, refusing anything over the upload limit. */
+export async function readStagedUpload(key: string): Promise<Buffer> {
+  const cfg = r2();
+  if (!cfg || !STAGING_KEY_RE.test(key)) throw new StagedUploadError("missing", "The upload was not found. Please try again.");
+  const req = signR2({ ...cfg, method: "GET", key });
+  const res = await fetch(req.url, { headers: req.headers, signal: AbortSignal.timeout(30_000) });
+  if (res.status === 404) throw new StagedUploadError("missing", "The upload did not arrive. Please try again.");
+  if (!res.ok) throw new Error(`R2 read failed (${res.status})`);
+  if (Number(res.headers.get("content-length") ?? 0) > MAX_UPLOAD_BYTES) {
+    await res.body?.cancel();
+    throw new StagedUploadError("too_large", "The file is larger than 20 MB.");
+  }
+  const buf = Buffer.from(await res.arrayBuffer());
+  if (buf.length > MAX_UPLOAD_BYTES) throw new StagedUploadError("too_large", "The file is larger than 20 MB.");
+  return buf;
+}
+
+/** Best effort: a leftover staging object is also removed by the bucket's lifecycle rule (docs/deploy.md). */
+export async function deleteStagedUploads(keys: string[]): Promise<void> {
+  const cfg = r2();
+  if (!cfg) return;
+  await Promise.all(
+    keys.filter((k) => STAGING_KEY_RE.test(k)).map(async (key) => {
+      const req = signR2({ ...cfg, method: "DELETE", key });
+      await fetch(req.url, { method: "DELETE", headers: req.headers, signal: AbortSignal.timeout(10_000) }).catch(() => undefined);
+    }),
+  );
 }
 
 export async function putObject(key: string, body: Buffer, contentType: string): Promise<{ url: string }> {
   if (!KEY_RE.test(key) || key.includes("..")) throw new Error(`Invalid storage key: ${key}`);
   const cfg = r2();
   if (cfg) {
-    const req = signR2Put({ ...cfg, key, body, contentType });
+    const req = signR2({ ...cfg, method: "PUT", key, body, contentType });
     const res = await fetch(req.url, { method: "PUT", headers: req.headers, body: new Uint8Array(body), signal: AbortSignal.timeout(30_000) });
     if (!res.ok) throw new Error(`R2 upload failed (${res.status})`);
     return { url: `${cfg.publicUrl}/${key}` };
