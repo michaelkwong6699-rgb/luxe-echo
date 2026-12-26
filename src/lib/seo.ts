@@ -26,3 +26,12 @@ export function absoluteUrl(pathOrUrl: string): string {
 export function jsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
 }
+
+/** Whether SITE_URL is the real shop domain: only that is open to crawlers (robots.ts). */
+export function isProductionHost(siteUrl = process.env.SITE_URL ?? "https://luxeecho.com"): boolean {
+  try {
+    return ["luxeecho.com", "www.luxeecho.com"].includes(new URL(siteUrl).hostname);
+  } catch {
+    return false;
+  }
+}

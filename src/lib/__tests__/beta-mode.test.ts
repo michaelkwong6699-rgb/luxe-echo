@@ -4,6 +4,7 @@ import { cronAuthorized as authorized } from "../security/cron";
 import { CRON_GROUPS, SCHEDULED_TASKS, WORKER_SCHEDULES } from "../../modules/jobs/maintenance";
 import { bootstrapInput } from "../../../scripts/staff-bootstrap";
 import vercelJson from "../../../vercel.json";
+import { isProductionHost } from "../seo";
 
 describe("Vercel-only beta mode", () => {
   it("has Redis everywhere except on Vercel without REDIS_URL", () => {
@@ -32,5 +33,12 @@ describe("Vercel-only beta mode", () => {
     expect(bootstrapInput({ BOOTSTRAP_OWNER_EMAIL: "owner@luxeecho.com", BOOTSTRAP_OWNER_PASSWORD: "short" })).toHaveProperty("error");
     expect(bootstrapInput({ BOOTSTRAP_OWNER_EMAIL: "owner@luxeecho.test", BOOTSTRAP_OWNER_PASSWORD: "a-long-password!" })).toHaveProperty("error");
     expect(bootstrapInput({ BOOTSTRAP_OWNER_PASSWORD: "a-long-password!" })).toHaveProperty("error");
+  });
+
+  it("keeps crawlers off everything but the real domain", () => {
+    expect(isProductionHost("https://luxeecho.com")).toBe(true);
+    expect(isProductionHost("https://www.luxeecho.com")).toBe(true);
+    expect(isProductionHost("https://luxe-echo.vercel.app")).toBe(false);
+    expect(isProductionHost("https://staging.luxeecho.com")).toBe(false);
   });
 });
