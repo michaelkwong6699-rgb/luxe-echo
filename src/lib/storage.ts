@@ -1,13 +1,16 @@
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { put as blobPut } from "@vercel/blob";
 
 /**
  * Object storage for uploaded photographs (product media and QC photography).
  * - Cloudflare R2 when R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET and R2_PUBLIC_URL are
  *   set (S3 API, AWS Signature V4, no SDK).
+ * - Else Vercel Blob when BLOB_READ_WRITE_TOKEN is set (the Vercel-only beta). Files then go through our
+ *   server, so on Vercel one upload request must stay under Vercel's 4.5 MB request limit.
  * - Otherwise the local disk under MEDIA_DIR (default .data/media), served by /api/media/files/… —
- *   for development and the compose stack only.
+ *   for development and the compose stack only; refused on Vercel, whose disk is not kept.
  */
 export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 export const KEY_RE = /^[a-z0-9][a-z0-9/_.-]{0,200}$/i;
@@ -70,6 +73,14 @@ const r2 = () => {
   const { R2_ACCOUNT_ID: account, R2_ACCESS_KEY_ID: keyId, R2_SECRET_ACCESS_KEY: secret, R2_BUCKET: bucket, R2_PUBLIC_URL: publicUrl } = process.env;
   return account && keyId && secret && bucket && publicUrl ? { account, keyId, secret, bucket, publicUrl: publicUrl.replace(/\/$/, ""), endpoint: process.env.R2_ENDPOINT || undefined } : null;
 };
+
+export const blobConfigured = () => !r2() && Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+
+/**
+ * Most one upload request may carry when files go through our server on Vercel: its limit is 4.5 MB per
+ * request, less multipart overhead. Null where there is no such limit (direct-to-R2, or not on Vercel).
+ */
+export const serverUploadLimit = (): number | null => (process.env.VERCEL && !r2() ? 4_000_000 : null);
 
 export const mediaDir = () => path.resolve(process.env.MEDIA_DIR ?? ".data/media");
 
@@ -200,6 +211,11 @@ export async function putObject(key: string, body: Buffer, contentType: string):
     if (!res.ok) throw new Error(`R2 upload failed (${res.status})`);
     return { url: `${cfg.publicUrl}/${key}` };
   }
+  if (blobConfigured()) {
+    const res = await blobPut(key, body, { access: "public", contentType, addRandomSuffix: false, allowOverwrite: true, token: process.env.BLOB_READ_WRITE_TOKEN });
+    return { url: res.url };
+  }
+  if (process.env.VERCEL) throw new Error("No object storage configured: set R2_* or BLOB_READ_WRITE_TOKEN.");
   const file = path.join(mediaDir(), key);
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, body);

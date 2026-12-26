@@ -100,6 +100,8 @@ async function dbSearch(q: string, limit: number): Promise<SearchHit[]> {
 export async function searchProducts(q: string, limit = 12): Promise<{ hits: SearchHit[]; engine: "meilisearch" | "database" }> {
   const query = q.trim().slice(0, 100);
   if (!query) return { hits: [], engine: "meilisearch" };
+  // The Vercel-only beta has no Meilisearch: go straight to the database.
+  if (process.env.VERCEL && !process.env.MEILI_HOST) return { hits: await dbSearch(query, limit), engine: "database" };
   try {
     const res = (await meili(`/indexes/${INDEX}/search`, { method: "POST", body: JSON.stringify({ q: query, limit }) })) as { hits: SearchHit[] };
     return { hits: res.hits, engine: "meilisearch" };

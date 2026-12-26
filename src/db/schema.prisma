@@ -981,3 +981,14 @@ model EmailLog {
   @@index([to])
   @@map("email_logs")
 }
+
+/// Fixed-window rate-limit counters, used only where there is no Redis (the Vercel-only beta).
+/// Rows past their window are reused on the next hit and swept daily.
+model RateLimit {
+  key       String   @id
+  count     Int
+  windowEnd DateTime @map("window_end") @db.Timestamptz(6)
+
+  @@index([windowEnd])
+  @@map("rate_limits")
+}

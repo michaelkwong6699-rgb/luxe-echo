@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
-import { getQueue, QUEUES } from "@/lib/queue";
+import { getQueue, queueAvailable, QUEUES } from "@/lib/queue";
 import { templates, type TemplateName } from "./templates";
 import { deliver } from "./transport";
 
@@ -29,6 +29,7 @@ export async function sendEmail(job: EmailJob) {
 
 /** Queues an email for the worker; sends inline if the queue is unavailable so customers are never left without it. */
 export async function queueEmail(job: EmailJob) {
+  if (!queueAvailable()) return void (await sendEmail(job)); // Vercel-only beta: no queue, send now
   try {
     const add = getQueue(QUEUES.notify).add("email", job, { attempts: 5, backoff: { type: "exponential", delay: 10_000 }, removeOnComplete: 1000, jobId: job.dedupeKey?.replace(/:/g, "_") });
     await Promise.race([add, new Promise((_, reject) => setTimeout(() => reject(new Error("queue timeout")), 2_000))]);

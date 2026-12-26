@@ -19,4 +19,10 @@ describe("database pool on Vercel", () => {
   it("respects a connection_limit already in DATABASE_URL", () => {
     expect(new URL(databaseUrl({ DATABASE_URL: `${url}&connection_limit=8`, VERCEL: "1" })!).searchParams.get("connection_limit")).toBe("8");
   });
+
+  it("marks a Neon pooled address as PgBouncer, and leaves a direct one alone", () => {
+    const neon = "postgresql://app:pw@ep-calm-sun-123456-pooler.eu-central-1.aws.neon.tech/luxe?sslmode=require";
+    expect(new URL(databaseUrl({ DATABASE_URL: neon, VERCEL: "1" })!).searchParams.get("pgbouncer")).toBe("true");
+    expect(new URL(databaseUrl({ DATABASE_URL: neon.replace("-pooler", ""), VERCEL: "1" })!).searchParams.has("pgbouncer")).toBe(false);
+  });
 });

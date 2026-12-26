@@ -18,6 +18,40 @@ Frankfurt. The same code runs locally with `docker compose up` as before.
 | Production | Vercel Production, `luxeecho.com`, branch `main` | Lightsail 4 GB | RDS `db.t4g.small`, backups 30 days | Upstash fixed 250 MB |
 | Staging | Vercel custom environment `staging`, `staging.luxeecho.com`, branch `staging`, Deployment Protection on | Lightsail 2 GB | RDS `db.t4g.micro`, backups 1 day | Upstash pay as you go |
 
+## Vercel-only beta (2026-12-26)
+
+Until the AWS and Cloudflare accounts exist, the site runs for internal testing on Vercel alone, with a Neon
+database from the Vercel Marketplace (already installed on the team). Same code; the difference is configuration:
+
+| Piece | Beta | Full setup |
+|---|---|---|
+| Database | Neon, `fra1`, pay as you go, scales to zero when idle | RDS |
+| Redis | none (`REDIS_URL` unset): no cache, rate limits in the `rate_limits` table | Upstash |
+| Background jobs | Vercel Cron, hourly and daily (`vercel.json` → `/api/cron/<group>`, `CRON_SECRET`); emails send inline | Lightsail worker; the cron routes answer 409 |
+| Search | the database (`MEILI_HOST` unset) | Meilisearch |
+| Photographs | Vercel Blob (`BLOB_READ_WRITE_TOKEN`), through the server, at most 4 MB per upload request | R2, direct from the browser |
+| Email | logged only unless `RESEND_API_KEY` is set | Resend |
+
+Jobs run hourly rather than every few minutes so the database can scale to zero between runs; every job works
+from database state, so a slower cadence only delays it (an unpaid order is released up to an hour late, a
+campaign goes out within the hour).
+
+Setup, all in the Vercel dashboard of the team:
+
+1. The project `luxe-echo` imported from GitHub (framework Next.js).
+2. Storage → Create → Neon, region Frankfurt (`fra1`), connected to the project (sets `DATABASE_URL` and
+   `DATABASE_URL_UNPOOLED`). Storage → Create → Blob, connected to the project (sets `BLOB_READ_WRITE_TOKEN`).
+3. Environment variables for Production: `SITE_URL` (the project's `.vercel.app` address), `APP_SECRET` (32+
+   random characters), `CRON_SECRET` (random), `MIGRATE_ON_BUILD=true`, `SEED_ON_BUILD=staging`,
+   `CLIENT_IP_HEADER=x-real-ip`, and, typed in by the owner as sensitive variables, `BOOTSTRAP_OWNER_EMAIL` and
+   `BOOTSTRAP_OWNER_PASSWORD`. Never `PAYMENTS_TEST_MODE` (the release guard refuses it).
+4. Deploy. The build migrates, seeds the catalogue (never sample clients or reviews) and creates the owner. Sign in
+   at `/admin/login`, set up the authenticator app, then delete the two `BOOTSTRAP_OWNER_*` variables.
+
+Moving to the full setup later: set `REDIS_URL`, `MEILI_HOST` and the `R2_*` variables, run the worker; the cron
+routes then step aside on their own. `npm run preflight -- --live` reports beta mode as an error, so it cannot reach
+the launch by accident.
+
 ## What changed in the code for Vercel
 
 - **Uploads.** Vercel functions accept at most 4.5 MB per request. Product media and QC photographs (up to 20 MB) are
