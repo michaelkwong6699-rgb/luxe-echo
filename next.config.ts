@@ -61,7 +61,8 @@ const nextConfig: NextConfig = {
     // Placeholder imagery is served with a query string (DECISIONS.md, design system v2).
     localPatterns: [{ pathname: "/api/media/placeholder" }, { pathname: "/**", search: "" }],
     // Uploaded photography on R2 (M4).
-    remotePatterns: r2Host ? [{ protocol: "https", hostname: r2Host }] : [],
+    // Vercel Blob in the Vercel-only beta.
+    remotePatterns: [...(r2Host ? [{ protocol: "https" as const, hostname: r2Host }] : []), { protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],
   },
   async headers() {
     return [

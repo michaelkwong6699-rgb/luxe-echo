@@ -33,7 +33,9 @@ if (!env.BACKUP_BUCKET) sandbox("BACKUP_BUCKET is not set: database backups stay
 // 1c. Hosting (docs/deploy.md): Vercel functions have no lasting disk and accept at most 4.5 MB per request,
 // so uploads must go to R2; the database is reached over the internet, so it must use TLS.
 const r2Ready = ["R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET", "R2_PUBLIC_URL"].every((k) => env[k]?.trim());
-if (!r2Ready) (env.VERCEL || live ? errors : warnings).push("R2 is not fully configured (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET, R2_PUBLIC_URL): product and QC photographs cannot be uploaded on Vercel.");
+// The Vercel-only beta may use Vercel Blob instead (uploads under 4 MB a request); production needs R2.
+if (!r2Ready && env.BLOB_READ_WRITE_TOKEN && !live) warnings.push("Uploads go to Vercel Blob (beta): at most 4 MB per upload request. Set up R2 before launch (docs/deploy.md).");
+else if (!r2Ready) (env.VERCEL || live ? errors : warnings).push("R2 is not fully configured (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET, R2_PUBLIC_URL): product and QC photographs cannot be uploaded on Vercel.");
 try {
   const db = env.DATABASE_URL ? new URL(env.DATABASE_URL) : null;
   const local = !db || ["localhost", "127.0.0.1", "postgres"].includes(db.hostname);
@@ -42,7 +44,10 @@ try {
   errors.push("DATABASE_URL is not a valid URL.");
 }
 if (env.REDIS_URL && !/^rediss:\/\//.test(env.REDIS_URL) && !/^redis:\/\/(localhost|127\.0\.0\.1|redis)(:|\/|$)/.test(env.REDIS_URL)) errors.push("REDIS_URL must start with rediss:// (TLS) for a hosted Redis such as Upstash.");
-if (env.VERCEL && !/^https:\/\//.test(env.MEILI_HOST ?? "")) errors.push("MEILI_HOST must be the https address of the search server (the Cloudflare Tunnel host) on Vercel.");
+// Without Redis (the Vercel-only beta) there is no worker and no Meilisearch: search reads the database.
+if (env.VERCEL && !env.REDIS_URL) (live ? errors : warnings).push("REDIS_URL is not set: Vercel-only beta mode (no cache, rate limits in Postgres, hourly Vercel Cron instead of the worker, database search). Set up Redis and the worker before launch.");
+else if (env.VERCEL && !/^https:\/\//.test(env.MEILI_HOST ?? "")) errors.push("MEILI_HOST must be the https address of the search server (the Cloudflare Tunnel host) on Vercel.");
+if (env.VERCEL && !env.REDIS_URL && !env.CRON_SECRET) errors.push("CRON_SECRET is not set: without a worker, Vercel Cron runs the background jobs and needs it (docs/deploy.md).");
 
 // 2. Payment settings parse. Settings saved in the admin take precedence over the environment.
 const fromEnv = loadPaymentSettings(env);

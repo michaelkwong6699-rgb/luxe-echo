@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { BRAND } from "@/lib/brand";
-import { getRedis } from "@/lib/redis";
+import { firstInWindow } from "@/lib/security/rate-limit";
 import { logger } from "@/lib/logger";
 import { queueEmail } from "../email/service";
 
@@ -54,8 +54,7 @@ export async function checkPaymentHealth(now = new Date()) {
   const byProvider = stats.map((s) => `${s.provider} ${s.failed}/${s.total}`).join(", ");
   const ratePct = Math.round(result.rate * 100);
   logger.error("payments.failure_rate_high", { failed: result.failed, total: result.total, ratePct, byProvider });
-  const fresh = await getRedis().set("alert:payments:failure-rate", now.toISOString(), "EX", COOLDOWN_SECONDS, "NX").catch(() => "OK");
-  if (fresh !== "OK") return { ...result, notified: false };
+  if (!(await firstInWindow("alert:payments:failure-rate", COOLDOWN_SECONDS))) return { ...result, notified: false };
   const leads = await db.staffUser.findMany({ where: { active: true, role: { in: ["owner", "manager"] } }, select: { email: true } });
   for (const s of leads) {
     await queueEmail({ to: s.email, template: "paymentAlert", data: { failed: result.failed, total: result.total, ratePct, windowMinutes: WINDOW_MINUTES, byProvider, url: `${BRAND.siteUrl.replace(/\/$/, "")}/admin/orders` }, dedupeKey: `payment-alert:${s.email}:${now.toISOString().slice(0, 13)}` });

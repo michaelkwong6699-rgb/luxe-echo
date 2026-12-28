@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { BRAND } from "@/lib/brand";
 import { logger } from "@/lib/logger";
 import { fromMinor } from "@/lib/currency";
-import { getQueue, QUEUES } from "@/lib/queue";
+import { getQueue, queueAvailable, QUEUES } from "@/lib/queue";
 import { AdminError } from "@/lib/http/admin-error";
 import { sign, unsubscribeToken, verify } from "@/lib/security/sign";
 import { deliver } from "../email/transport";
@@ -132,6 +132,9 @@ async function audience(segmentId: string) {
  * Worker job (every minute): starts campaigns whose time has come. Each client gets one recipient row
  * with its own token, then one email job; both are idempotent, so a crash mid-way can resume.
  */
+/** Recipients sent per campaign per run when there is no job queue (keeps a run well inside a function's time limit). */
+const INLINE_BATCH = 100;
+
 export async function dispatchDueCampaigns(now = new Date()) {
   const due = await db.campaign.findMany({ where: { status: { in: ["scheduled", "sending"] }, scheduledAt: { lte: now } }, select: { id: true, status: true, segmentId: true } });
   let queued = 0;
@@ -145,10 +148,26 @@ export async function dispatchDueCampaigns(now = new Date()) {
       const people = c.segmentId ? await audience(c.segmentId) : [];
       await db.campaignRecipient.createMany({ data: people.map((p) => ({ campaignId: c.id, customerId: p.id, email: p.email, token: randomBytes(16).toString("base64url") })), skipDuplicates: true });
     }
-    const pending = await db.campaignRecipient.findMany({ where: { campaignId: c.id, status: "queued" }, select: { id: true } });
-    const q = getQueue(QUEUES.notify);
-    await q.addBulk(pending.map((r) => ({ name: "campaign-email", data: { recipientId: r.id }, opts: { jobId: `campaign_${r.id}`, attempts: 3, backoff: { type: "exponential", delay: 30_000 }, removeOnComplete: 5000 } })));
-    queued += pending.length;
+    if (!queueAvailable()) {
+      // No job queue (Vercel-only beta): send a batch now; the campaign stays "sending" until every
+      // recipient is done, and the next run (every minute) carries on.
+      const batch = await db.campaignRecipient.findMany({ where: { campaignId: c.id, status: "queued" }, select: { id: true }, take: INLINE_BATCH });
+      for (const r of batch) {
+        try {
+          await sendCampaignEmail(r.id);
+        } catch (err) {
+          logger.warn("crm.campaign_email_failed", { recipientId: r.id, err: String(err) });
+          await markRecipientFailed(r.id);
+        }
+      }
+      queued += batch.length;
+      if (await db.campaignRecipient.count({ where: { campaignId: c.id, status: "queued" } })) continue;
+    } else {
+      const pending = await db.campaignRecipient.findMany({ where: { campaignId: c.id, status: "queued" }, select: { id: true } });
+      const q = getQueue(QUEUES.notify);
+      await q.addBulk(pending.map((r) => ({ name: "campaign-email", data: { recipientId: r.id }, opts: { jobId: `campaign_${r.id}`, attempts: 3, backoff: { type: "exponential", delay: 30_000 }, removeOnComplete: 5000 } })));
+      queued += pending.length;
+    }
     const total = await db.campaignRecipient.count({ where: { campaignId: c.id } });
     await db.campaign.update({ where: { id: c.id }, data: { status: "sent", sentAt: new Date(), stats: { recipients: total } } });
     logger.info("crm.campaign_dispatched", { campaignId: c.id, recipients: total });

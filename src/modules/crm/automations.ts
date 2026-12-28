@@ -3,7 +3,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { BRAND } from "@/lib/brand";
 import { logger } from "@/lib/logger";
-import { getQueue, QUEUES } from "@/lib/queue";
+import { getQueue, queueAvailable, QUEUES } from "@/lib/queue";
 import { unsubscribeToken } from "@/lib/security/sign";
 import { queueEmail } from "../email/service";
 import { audit } from "../staff/audit";
@@ -92,7 +92,8 @@ export async function emitTrigger(trigger: Trigger, ev: TriggerEvent) {
       }
       started++;
       if (a.delayMinutes === 0) await executeRun(run.id);
-      else await getQueue(QUEUES.maintenance).add("automation-run", { runId: run.id }, { delay: a.delayMinutes * 60_000, jobId: `automation_${run.id}`, removeOnComplete: 1000 }).catch((err) => logger.warn("crm.automation_queue_failed", { runId: run.id, err: String(err) }));
+      // Without a job queue (Vercel-only beta) the automation sweep picks the run up once it is due.
+      else if (queueAvailable()) await getQueue(QUEUES.maintenance).add("automation-run", { runId: run.id }, { delay: a.delayMinutes * 60_000, jobId: `automation_${run.id}`, removeOnComplete: 1000 }).catch((err) => logger.warn("crm.automation_queue_failed", { runId: run.id, err: String(err) }));
     }
     return started;
   } catch (err) {
@@ -159,9 +160,13 @@ export async function executeRun(runId: string) {
   }
 }
 
-/** Worker safety net: runs whose delayed job was lost (Redis flushed, worker down) still happen. */
+/**
+ * Worker safety net: runs whose delayed job was lost (Redis flushed, worker down) still happen.
+ * Without a job queue (Vercel-only beta) this sweep is how delayed runs happen, so there is no grace period.
+ */
 export async function runDueAutomations(now = new Date()) {
-  const due = await db.automationRun.findMany({ where: { status: "scheduled", runAt: { lte: new Date(now.getTime() - 5 * 60_000) } }, select: { id: true }, take: 200 });
+  const grace = queueAvailable() ? 5 * 60_000 : 0;
+  const due = await db.automationRun.findMany({ where: { status: "scheduled", runAt: { lte: new Date(now.getTime() - grace) } }, select: { id: true }, take: 200 });
   for (const r of due) await executeRun(r.id);
   return due.length;
 }

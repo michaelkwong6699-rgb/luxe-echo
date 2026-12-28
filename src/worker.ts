@@ -8,55 +8,19 @@ import { QUEUES } from "./lib/queue";
 import { logger } from "./lib/logger";
 import { reindexProducts } from "./modules/search/service";
 import { sendEmail, type EmailJob } from "./modules/email/service";
-import { expireUnpaidOrders } from "./modules/orders/service";
 import { getQueue } from "./lib/queue";
 import { assertSafeRuntime } from "./lib/release-guard";
-import { dispatchDueCampaigns, markRecipientFailed, sendCampaignEmail } from "./modules/crm/campaigns";
-import { abandonedBags, aftercareReminders, reviewRequests } from "./modules/crm/lifecycle";
-import { recalcRfm } from "./modules/crm/rfm";
-import { recalcDynamicSegments } from "./modules/crm/segments";
-import { escalateOverdueTickets } from "./modules/crm/tickets";
-import { sendAppointmentReminders } from "./modules/crm/appointments";
-import { executeRun, runDueAutomations } from "./modules/crm/automations";
-import { applyRetention } from "./modules/customers/privacy";
-import { checkPaymentHealth } from "./modules/payments/health";
+import { markRecipientFailed, sendCampaignEmail } from "./modules/crm/campaigns";
+import { executeRun } from "./modules/crm/automations";
+import { SCHEDULED_TASKS, WORKER_SCHEDULES } from "./modules/jobs/maintenance";
 
 assertSafeRuntime();
 
-/** Maintenance jobs by name; each returns a count worth logging (0 is silent). */
+/** Maintenance jobs by name: the scheduled tasks plus delayed automation runs. */
 const MAINTENANCE: Record<string, (job: Job) => Promise<number | string>> = {
-  "expire-unpaid-orders": () => expireUnpaidOrders(),
-  "campaign-dispatch": () => dispatchDueCampaigns(),
-  "abandoned-bag": () => abandonedBags(),
-  "appointment-reminders": () => sendAppointmentReminders(),
-  "ticket-escalation": () => escalateOverdueTickets(),
-  "automation-sweep": () => runDueAutomations(),
+  ...SCHEDULED_TASKS,
   "automation-run": (job) => executeRun((job.data as { runId: string }).runId),
-  async "payment-health"() {
-    const r = await checkPaymentHealth();
-    return `payments ${r.failed}/${r.total} failed${r.alert ? " (alert)" : ""}`;
-  },
-  async "crm-daily"() {
-    const changed = await recalcRfm();
-    const segments = await recalcDynamicSegments();
-    const reviews = await reviewRequests();
-    const aftercare = await aftercareReminders();
-    const retained = await applyRetention();
-    return `rfm ${changed}, segments ${segments}, review requests ${reviews}, aftercare ${aftercare}, tickets past retention ${retained}`;
-  },
 };
-
-/** Recurring jobs (DESIGN.md §7.4). upsertJobScheduler is idempotent, so restarts do not duplicate them. */
-const SCHEDULES: [string, { every: number } | { pattern: string; tz: string }][] = [
-  ["expire-unpaid-orders", { every: 5 * 60_000 }],
-  ["campaign-dispatch", { every: 60_000 }],
-  ["abandoned-bag", { every: 15 * 60_000 }],
-  ["appointment-reminders", { every: 15 * 60_000 }],
-  ["ticket-escalation", { every: 5 * 60_000 }],
-  ["automation-sweep", { every: 5 * 60_000 }],
-  ["payment-health", { every: 15 * 60_000 }],
-  ["crm-daily", { pattern: "0 3 * * *", tz: "UTC" }],
-];
 
 const handlers: Record<string, (job: Job) => Promise<void>> = {
   async [QUEUES.notify](job) {
@@ -90,7 +54,7 @@ async function main() {
   workers.find((w) => w.name === QUEUES.notify)?.on("failed", (job) => {
     if (job?.name === "campaign-email" && job.attemptsMade >= (job.opts.attempts ?? 1)) void markRecipientFailed((job.data as { recipientId: string }).recipientId);
   });
-  for (const [name, repeat] of SCHEDULES) await getQueue(QUEUES.maintenance).upsertJobScheduler(name, repeat, { name });
+  for (const [name, repeat] of WORKER_SCHEDULES) await getQueue(QUEUES.maintenance).upsertJobScheduler(name, repeat, { name });
   logger.info("worker.started", { queues: Object.keys(handlers) });
 
   const shutdown = async (signal: string) => {

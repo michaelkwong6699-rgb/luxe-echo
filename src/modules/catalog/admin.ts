@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { invalidateCatalog } from "@/lib/cache";
 import { revalidateCatalogPages } from "@/lib/revalidate";
 import { logger } from "@/lib/logger";
-import { getQueue, QUEUES } from "@/lib/queue";
+import { getQueue, queueAvailable, QUEUES } from "@/lib/queue";
 import { audit, changes } from "../staff/audit";
 
 /** Admin catalogue operations (DESIGN.md §9: products, variants, media, QC template, CSV). */
@@ -64,6 +64,7 @@ export { CatalogAdminError };
 export async function catalogChanged() {
   await invalidateCatalog();
   revalidateCatalogPages();
+  if (!queueAvailable()) return; // Vercel-only beta: no queue and no Meilisearch; search reads the database
   try {
     const q = getQueue(QUEUES.search);
     const existing = await q.getJob("admin-reindex");

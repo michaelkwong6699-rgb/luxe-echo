@@ -161,3 +161,12 @@ Rollback: none intended for D1, D2, D5, D6 (compliance). D3, D4, D7–D12 are pr
 - **Uploads go from the browser to R2** with pre-signed PUT URLs under `staging/`, because Vercel functions accept at most 4.5 MB per request. The server reads each file back and applies the same byte checks before storing it under its final key; staging objects are deleted after use and by a one-day lifecycle rule. SigV4 signing is checked against botocore's output in the unit tests. CSV imports are capped at 4 MB.
 - **Migrations run at build** (`MIGRATE_ON_BUILD=true`, production and staging only) and in the worker deploy; Prisma's advisory lock serialises them. Migrations stay additive first.
 - **Staging is protected** with Vercel Deployment Protection; PSP webhooks pass with the automation bypass secret in the URL. Whether Infini accepts a query string in its webhook URL is still to be confirmed in its sandbox.
+
+## Vercel-only beta (2026-12-26)
+
+- **Internal testing on Vercel alone until after Lunar New Year.** The owner wants a beta now and no new accounts in this phase, so the AWS, Cloudflare and Upstash pieces wait. The database is a Neon project under the team's existing Neon Marketplace installation (pay as you go, about USD 1–5 a month for a beta). Setup in docs/deploy.md, "Vercel-only beta".
+- **Redis is optional, decided by configuration.** On Vercel without `REDIS_URL`: the read-through cache is off, rate limits and alert cooldowns use a Postgres table (`rate_limits`, one upsert per hit, swept daily), emails send inline, campaigns send in batches of 100 per run, delayed automations wait for the sweep, and the search reindex is skipped (search reads the database). Everywhere else nothing changes.
+- **Vercel Cron instead of the worker**, hourly and daily, so the serverless database can scale to zero; jobs are state-based, so cadence only adds delay. The routes require `CRON_SECRET` and answer 409 when Redis is configured, so they never double up with the worker.
+- **Vercel Blob instead of R2** for beta photographs, through the server (4 MB per upload request, refused up front with a clear message). R2 stays the production choice.
+- **The first owner is created at build** from `BOOTSTRAP_OWNER_EMAIL` / `BOOTSTRAP_OWNER_PASSWORD`, which the owner types into Vercel as sensitive variables, so no password passes through chat and nobody needs database access from outside. It runs only while no owner exists.
+- **Preflight `--live` treats beta mode as an error**, so the launch still needs Redis, the worker, Meilisearch and R2.
